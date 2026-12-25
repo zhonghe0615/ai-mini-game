@@ -45,7 +45,7 @@ h1,h2,.num{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-wei
 #C:active{filter:brightness(1.35)}
 #D{display:grid;place-items:center;cursor:pointer}#Dsw,#hsw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}#hsw{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 #D{right:116px;bottom:calc(118px + var(--sb));width:70px;height:70px;background:#c77a12}#D.on,#D:active{background:var(--sun);color:var(--plum)}
-#E{left:10px;top:calc(64px + var(--st));width:72px;height:50px;border-radius:14px;background:#1f7f7d;font-size:17px}#E.on{background:var(--sun);color:var(--plum)}
+#E{left:14px;bottom:calc(172px + var(--sb));width:60px;height:60px;background:#1f7f7d}#E.on{background:var(--sun);color:var(--plum)}
 #stam{position:absolute;left:28px;bottom:calc(20px + var(--sb));width:124px;height:8px;border-radius:4px;background:#3a1a3c88;overflow:hidden}
 #stam i{display:block;height:100%;background:var(--sun)}
 #stage.wide #hint{bottom:10px;font-size:13px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
@@ -56,7 +56,7 @@ h1,h2,.num{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-wei
 #stage.wide #bar div:last-child{flex-direction:row-reverse}
 #stage.wide #pause{top:max(6px,var(--st));right:max(12px,var(--sr))}
 #stage.wide #fs{top:max(6px,var(--st));right:calc(max(12px,var(--sr)) + 54px)}
-#stage.wide #E{top:max(6px,var(--st));left:max(12px,var(--sl))}
+#stage.wide #E{left:calc(168px + var(--sl));bottom:112px;width:66px;height:66px}
 #stage.wide #toast{top:22%;font-size:38px}
 #stage.wide #stick{height:78%;width:42%}
 #stage.wide #base{left:calc(34px + var(--sl));bottom:34px;width:128px;height:128px}
@@ -564,7 +564,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 self.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width, initial-scale=1';requestAnimationFrame(()=>m.content=c)}});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 function dialog(h){$('card').innerHTML=h;$('dlg').hidden=false;$('card').querySelector('button').focus()}
-function pause(){if(G.demo||G.ph==='over')return;spr=phy=false;G.pause=true;dialog(`<h2>暂停</h2><p>按住“加速”快跑，会耗体力，松开慢慢恢复。被贴身时按下，会先做一个变向。</p><p>突破连招：按着“加速”再按“投篮”，或者拇指从“加速”直接滑到“投篮”，会自动冲框上篮或暴扣。要跳投就先松开加速。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手，防守人越近绿区越小。</p><p>靠近篮筐按投篮会上篮或扣篮。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>左上角按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
+function pause(){if(G.demo||G.ph==='over')return;spr=phy=false;G.pause=true;dialog(`<h2>暂停</h2><p>按住“加速”快跑，会耗体力，松开慢慢恢复。被贴身时按下，会先做一个变向。</p><p>突破连招：按着“加速”再按“投篮”，或者拇指从“加速”直接滑到“投篮”，会自动冲框上篮或暴扣。要跳投就先松开加速。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手，防守人越近绿区越小。</p><p>靠近篮筐按投篮会上篮或扣篮。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
 $('pause').onclick=pause;
 $('card').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   if(k==='turn'){cfg.turn=cfg.turn?0:1;save();e.target.textContent='画面：'+(cfg.turn?'横着':'竖着');size();return}
