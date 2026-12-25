@@ -239,7 +239,7 @@ function check(t){
   G.poss=t;G.clk=14;G.ph='check';G.ck=0;G.pt=t===0?4:.9;G.last=null;G.rec=null;G.pick=G.help=null;G.cut=.3;
   const o=G.tm[t],d=G.tm[1-t],pos=[[0,8.6],[-5.2,6],[5.2,4.6]];
   const lead=[...o].sort((a,b)=>b.d.pas+b.d.spd-a.d.pas-a.d.spd)[0],ord=[lead,...o.filter(p=>p!==lead)];
-  G.all.forEach(p=>{p.act=null;p.stun=p.boost=p.down=p.aip=p.kn=p.jt=0});
+  G.all.forEach(p=>{p.act=null;p.stun=p.boost=p.down=p.aip=p.kn=p.jt=0;p.fkB=undefined;p.fkd=false});
   ord.forEach((p,i)=>{p.gx=pos[i][0];p.gy=pos[i][1];const m=d[p.i],h=hyp(p.gx,p.gy-HY);m.gx=p.gx*(1-1.6/h);m.gy=HY+(p.gy-HY)*(1-1.6/h)});
   // cut straight to the check-ball picture: everyone on his mark, camera back in the middle
   G.all.forEach(p=>{p.x=p.gx;p.y=p.gy;p.z=p.vx=p.vy=p.vz=0;p.yaw=p.lvx=undefined});G.trail=[];
@@ -344,10 +344,24 @@ function shoot(p,auto){
 const FAKE=.38,fakeT=p=>cl(.22+(p.d.pas+p.d.out-140)*.0012,.17,.30);
 function fake(p){const a=p.act;p.act={k:'fake',t:a.t,t0:a.t,v:a.t,f:0,b0:a.b0,fl:a.fl};squeak();let bit=false;
   for(const q of G.tm[1-p.t])if(dist(p,q)<2.2&&q.z===0&&q.stun<=0&&free(q)){
+    if(q===G.me&&!G.demo){q.jt=0;q.dec=.3;continue} // the player decides for himself
     const n=G.time-(q.fkT??-9)<4?q.fkN:0; // the same defender falls for it less and less
     q.fkT=G.time;q.fkN=n+1;q.dec=.3;q.jt=0;
     if(rnd()<cl(.42+(p.d.out-70)*.008-(q.d.def-70)*.006-n*.2,.06,.85)*(hd(p)>8.5?.3:1)){q.jt=.05;bit=true}}
-  if(bit)say('骗起来了！',700)}
+  if(bit)say(p.t?'队友被骗起跳了！':'骗起来了！',700)}
+// habits read from a player's own numbers: scorers and creators fake more, three-point shooters mean it more often,
+// and after a fake inside players and quick ones drive, shooters shoot, passers pass
+const habit=d=>d.hab??={fake:cl(.08+(d.pts-8)*.009+(d.ast-2)*.02,.06,.42),real:cl(.15+d.ta*.05,.15,.65),
+  drive:cl(1+(d.ins-65)*.05+(d.spd-75)*.03,.3,3),shoot:cl(.2+d.ta*.2,.2,2.2),pass:cl(d.ast*.25,.2,2.2),again:cl(.2+(d.pts-10)*.03,.2,.9)};
+function aiFake(p){const d=dist(p,nearest(G.tm[1-p.t],p));
+  if(atRim(p)||hd(p)>8.5||d>1.9||G.clk<4||G.time<(p.fkN2||0)||rnd()>habit(p.d).fake*(p.t===1?DIFK[cfg.dif]:1))return false;
+  return aiPump(p)}
+// real or not is rolled every time around his habit, which itself drifts from possession to possession (p.fkB)
+function aiPump(p){shoot(p,true);if(p.act?.k!=='shot')return false;p.fkN2=G.time+rnd(.6,4.5);p.fkB??=rnd(-.2,.2);
+  if(rnd()>cl(habit(p.d).real+p.fkB,.08,.85))p.act.fk=fakeT(p)*rnd(.4,1);return true}
+function afterFake(p){const h=habit(p.d),up=G.tm[1-p.t].some(q=>q.z>.1&&dist(p,q)<2.6),w={drive:h.drive*(up?3:1),shoot:up?0:h.shoot,again:up||G.clk<2?0:h.again,pass:h.pass,wait:.8};
+  let u=rnd(Object.values(w).reduce((a,b)=>a+b)),k;for(k in w)if((u-=w[k])<0)break;
+  if(k==='drive'){p.gx=0;p.gy=HY+.9;p.run=true;p.think=.6;drive(p)}else if(k==='shoot')shoot(p,true);else if(k==='again')aiPump(p);else if(k==='pass')doPass(p,pickPass(p));else return'';return k}
 const FIN=.64,FULL=.72,SWEET=.8;
 const winW=p=>Math.max(.014,.016+(p.d.out-60)*.0007+(1-contest(p)*(p.act?.pf?.55:1))*.022);
 function release(p){
@@ -396,9 +410,11 @@ function aiBall(p,dt){
   p.think-=dt;if(p.think>0)return;p.think=rnd(.28,.55);
   const c=contest(p),ev=baseP(p)*(1-c*.62)*(is3(p)?3:2),late=G.clk<4;
   if(h<5.5&&dist(p,def)<1.2&&str(p)>str(def)-6&&rnd()<.22){p.aip=.8;bump(p,def,.8)}
+  if(p.fkd){p.fkd=false;if(afterFake(p))return}
   if(atRim(p)&&rnd()<.85)return shoot(p,true);
   if(late&&G.clk<2.2)return shoot(p,true);
   if(ev>(late?.6:1.02)&&rnd()<.55)return shoot(p,true);
+  if(aiFake(p))return;
   const m=pickPass(p),mo=dist(m,nearest(G.tm[1-p.t],m));
   if(mo>dist(p,def)+.7&&rnd()<.5||rnd()<.07)return doPass(p,m);
   if(rnd()<.62){const s=def.x>p.x?-1:1;p.gx=h>4?p.x*.4+s*1.9:0;p.gy=h>4?Math.max(2.6,p.y-3.4):HY+.9;p.run=true;if(dist(p,def)<1.8&&rnd()<.4)drive(p)}
@@ -432,7 +448,7 @@ function aiDef(p,dt){
   const h=Math.max(.6,hd(man)),k=1-Math.min(gap,h*.6)/h;
   p.gx=man.x*k+(man!==o?(o.x-man.x)*.14:0);p.gy=HY+(man.y-HY)*k;
   if(hp){const q=nearest(G.tm[p.t],o,p),s=(p.x-q.x)*-(HY-o.y)+(p.y-q.y)*(HX-o.x)<0?-1:1;p.gx-=(HY-o.y)/h*s*.7;p.gy+=(HX-o.x)/h*s*.7} // trap from the open sidep.run=dist(p,{x:p.gx,y:p.gy})>1.4;
-  if(man===o&&o.act&&dist(p,o)<1.9&&p.z===0&&!p.dec){p.dec=.8;if(rnd()<(o.act.k==='fin'?.55:.45)*(p.t===1?DIFK[cfg.dif]:1))p.jt=o.act.k==='fin'?.30:.28}
+  if(man===o&&o.act&&o.act.k!=='fake'&&dist(p,o)<1.9&&p.z===0&&!p.dec){p.dec=.8;if(rnd()<(o.act.k==='fin'?.55:.45)*(p.t===1?DIFK[cfg.dif]:1))p.jt=o.act.k==='fin'?.30:.28}
   if(p.dec>0){p.dec-=dt;if(p.dec<=0)p.dec=0}
   if(p.jt>0){p.jt-=dt;if(p.jt<=0){p.jt=0;jump(p)}}
   if(man===o&&G.ball.own===o&&dist(p,o)<1.15&&!(p.aip>0)&&rnd()<dt*(p.t===1?.45*DIFK[cfg.dif]:.3)){p.aip=.8;if(rnd()<.5)bump(p,o,.7)}
@@ -487,7 +503,7 @@ function step(dt){
     if(p.z>0){p.z+=p.vz*dt;p.vz-=9.8*dt;if(p.z<=0){p.z=0;p.vz=0;dust(p.x,p.y,3)}}
     const a=p.act;
     if(a){a.t+=dt;
-      if(a.k==='shot'){if(a.pf&&a.t<.6){const h=hd(p)||1;p.x+=(p.x-HX)/h*dt*1.1;p.y+=(p.y-HY)/h*dt*1.1}if(a.t>.47&&!a.up){a.up=1;p.vz=2.6;p.z=.01}if(a.auto?a.t/FULL>=a.at:a.t>=FULL)release(p)}
+      if(a.k==='shot'){if(a.pf&&a.t<.6){const h=hd(p)||1;p.x+=(p.x-HX)/h*dt*1.1;p.y+=(p.y-HY)/h*dt*1.1}if(a.t>.47&&!a.up){a.up=1;p.vz=2.6;p.z=.01}if(a.fk&&a.t>=a.fk){fake(p);p.fkd=true;p.think=0}else if(a.auto?a.t/FULL>=a.at:a.t>=FULL)release(p)}
       else if(a.k==='fake'){a.f+=dt;const u=a.f/FAKE,e=x=>x*x*(3-2*x);a.v=u<.45?mixv(a.t0,.42,e(u/.45)):mixv(.42,.08,e(cl((u-.45)/.55,0,1)));
         if(u>=1){p.act=null;p.dp=Math.PI/2;if(b.own===p){b.h0=[b.x,b.y,b.z];b.ht=0;if(a.fl)whistle(p.t,'防守犯规！'+(p.t?'对方':'我方')+'球权')}}}
       else if(a.k==='fin'){const k=cl(a.t/FIN,0,1),e=a.dunk?.75:1.05,ang=Math.atan2(a.sy-HY,a.sx);p.x=a.sx+(Math.cos(ang)*e-a.sx)*k;p.y=a.sy+(HY+Math.max(.35,Math.sin(ang)*e)-a.sy)*k;const j=cl((k-.46)/.54,0,1);if(j>0&&!a.up){a.up=1;dust(p.x,p.y,4);if(p===G.me)squeak()}p.z=Math.sin(j*1.72)*(a.dunk?1.0:.62);if(j>.35&&!a.pc){a.pc=1;poster(p)};p.vz=0;if(k>=1)release(p)}
@@ -617,7 +633,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 self.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width, initial-scale=1';requestAnimationFrame(()=>m.content=c)}});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 function dialog(h){$('card').innerHTML=h;$('dlg').hidden=false;$('card').querySelector('button').focus()}
-function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div><p>按住“加速”快跑，会耗体力，松开慢慢恢复。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。个子越高、内线越强，够得着的距离越远；离得远时按下去就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手，防守人越近绿区越小。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
+function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div><p>按住“加速”快跑，会耗体力，松开慢慢恢复。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。个子越高、内线越强，够得着的距离越远；离得远时按下去就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。对手也会做，而且各有习惯：投三分多的更常真投，内线强的爱突破，助攻多的爱传球，防守时别急着起跳。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手，防守人越近绿区越小。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
 $('pause').onclick=pause;
 $('card').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   if(k==='cam'){cfg.cam=(cfg.cam+1)%3;save();e.target.textContent='镜头高度：'+CAMS[cfg.cam];size();return}
@@ -657,7 +673,7 @@ self.boot=async()=>{let why='';
   const next=(k,n)=>{prog('正在启动画面 '+k+'/'+n,.7+.3*k/n);return new Promise(r=>setTimeout(r,16))};
   try{prog('正在整理模型',.7);const lo=JSON.parse(got);got='';ok=await GFX.init(cv,lo,next)}catch(e){why=e.message||String(e);console.error(e)}
   if(!ok)return fail(why?'启动出错，请截图发给Claude：'+why.slice(0,160):'这台设备的浏览器不支持WebGL2，请更新系统或换个浏览器。');
-  self.__t={P,say,get inp(){return inp},bump,knock,str,TEAMS,dunker,atRim,layR,fakeT,rimV,press,lift,get spr(){return spr},wire,thud,drive,ev:(x,y)=>{inp={x,y,m:hyp(x,y)}},tick,step,release,pickPass,get G(){return G},newGame,start,shoot,doPass,cfg};
+  self.__t={P,say,get inp(){return inp},bump,knock,str,TEAMS,habit,afterFake,dunker,atRim,layR,fakeT,rimV,press,lift,get spr(){return spr},wire,thud,drive,ev:(x,y)=>{inp={x,y,m:hyp(x,y)}},tick,step,release,pickPass,get G(){return G},newGame,start,shoot,doPass,cfg};
   try{size();draw(.016)}catch(e){self.__t=null;console.error(e);return fail('画面出错，请截图发给Claude：'+(e.message||e).slice(0,160))}
   clearInterval(watch);$('load').hidden=true;$('go').disabled=false;$('go').textContent='开打';
   if(location.hash!=='#still')requestAnimationFrame(loop);
