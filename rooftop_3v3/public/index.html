@@ -49,7 +49,7 @@ h1,h2,.num{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-wei
 #stam{position:absolute;left:28px;bottom:calc(20px + var(--sb));width:124px;height:8px;border-radius:4px;background:#3a1a3c88;overflow:hidden}
 #stam i{display:block;height:100%;background:var(--sun)}
 #stage.wide #hint{bottom:10px;font-size:13px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
-#stage.wide #bar{top:max(6px,var(--st))}
+#stage.wide #bar{top:max(6px,var(--st));left:max(12px,var(--sl));transform:none}
 #stage.wide #bar div{display:flex;align-items:center;gap:8px;padding:2px 12px;min-width:0}
 #stage.wide #bar .num{font-size:24px}
 #stage.wide #bar div:first-child{flex-direction:row}
@@ -534,11 +534,11 @@ function size(){const m=G.demo;{const e=$('probe'),b=e.getBoundingClientRect(),c
    // the app may keep margins around the page: soften those edges into the background
    EG=m||!touch?[0,0,0]:turn?[big-h>40&&!t,0,0]:upright?[0,0,0]:[big-w>60&&!l,big-w>60&&!r,Math.min(screen.width,screen.height)-h>30&&!t]}BW=W+IL+IR;BH=H+IT+IB;for(const e of[cv,ov])Object.assign(e.style,{left:-IL+'px',top:-IT+'px',width:BW+'px',height:BH+'px'});const d=Math.min(2,devicePixelRatio||1),land=W>H,small=land&&H<=560;dpr=Math.min(d,[1,1.4,2][q3]);ov.width=BW*d;ov.height=BH*d;X.setTransform(d,0,0,d,IL*d,IT*d);
   if(m){vw=small?W*.36:W;vh=small?H:H*.43;CH=1.55;CY=13.2;PI=.045;const k=Math.min(vh*.70/2.3,vw/2.9);F=k*7.2;cyy=vh*.955-k*1.2}
-  else{vw=W;vh=H;CH=(land?[7,9.5,12.5]:[11,15,20])[cfg.cam]??9.5;CY=land?21:18;PI=Math.atan((CH-.5)/(CY-5))}
+  else{vw=W;vh=H;CY=35;CH=.5+30*((land?[.41,.56,.75]:[.81,1.12,1.5])[cfg.cam]??.56);PI=Math.atan((CH-.5)/(CY-5))}
   cs=Math.cos(PI);sn=Math.sin(PI);
   if(!m){ // biggest picture in which all four corners, players on the baseline and the top of the backboard still fit
-    const top=small?50:H>W?120:74,px=[[8.9,-1.2,0],[8.9,11,0],[8.6,-.9,2.3],[0,1.2,4.05]].map(([x,y,z])=>{const f=(CY-y)*cs-(z-CH)*sn;return[x/f,((z-CH)*cs+(CY-y)*sn)/f]}),hi=Math.max(...px.map(p=>p[1])),lo=Math.min(...px.map(p=>p[1]));
-    F=Math.min((W/2-4)/Math.max(...px.map(p=>p[0])),(H-top-8)/(hi-lo));const free=H-top-8-(hi-lo)*F;cyy=top+free*(land?.5:.3)+hi*F;
+    const top=small?38:H>W?120:74,px=[[8.65,-1.2,0],[8.65,11,0],[8.6,-.9,2.3],[0,1.2,4.05]].map(([x,y,z])=>{const f=(CY-y)*cs-(z-CH)*sn;return[x/f,((z-CH)*cs+(CY-y)*sn)/f]}),hi=Math.max(...px.map(p=>p[1])),lo=Math.min(...px.map(p=>p[1]));
+    F=Math.min((W/2-2)/Math.max(...px.map(p=>p[0])),(H-top-4)/(hi-lo));const free=H-top-4-(hi-lo)*F;cyy=top+free*(land?.5:.3)+hi*F;
     // messages end left of the backboard, above the heads of players in the far corner
     const e=$('toast').style,y=Math.max(P(-8.6,-.9,2.35)[1],small?80:110);e.right=W-P(-1.15,1.2,3.4)[0]+'px';e.bottom=H-y+'px'}}
 const P=(x,y,z=0)=>{const dy=CY-y,dz=z-CH,f=dy*cs-dz*sn,k=F/f;return[vw/2+x*k,cyy-(dz*cs+dy*sn)*k,k]};
@@ -548,7 +548,7 @@ function draw(dt){
   GFX.frame(G,{W:BW,H:BH,vw:vw+2*IL,F,cyy:cyy+jy+IT,cam:0,CH,CY,pi:PI,dpr,t:G.time||0,hi:G.demo||q3===2&&H*dpr>1500,me,tm},dt);
   X.clearRect(-IL,-IT,BW,BH);if(G.demo)return;
   X.textAlign='center';X.lineJoin='round';
-  for(const p of [...G.all].sort((a,b)=>a.y-b.y)){const g=P(p.x,p.y,0),mine=p===G.me;X.font=(mine?'700 14px':'600 12px')+' system-ui,"PingFang SC",sans-serif';X.lineWidth=3.5;X.strokeStyle='#2a1230';X.fillStyle=mine?'#ffd77a':p.t?'#d5d9ff':'#ffe3da';const n=p.d.n.split('·').pop();X.strokeText(n,g[0],g[1]+g[2]*.1+15);X.fillText(n,g[0],g[1]+g[2]*.1+15)}
+  for(const p of [...G.all].sort((a,b)=>a.y-b.y)){const g=P(p.x,p.y,0),mine=p===G.me;X.font=(mine?'700 11px':'600 10px')+' system-ui,"PingFang SC",sans-serif';X.lineWidth=3;X.strokeStyle='#2a1230';X.fillStyle=mine?'#ffd77a':p.t?'#d5d9ff':'#ffe3da';const n=p.d.n.split('·').pop();X.strokeText(n,g[0],g[1]+g[2]*.1+12);X.fillText(n,g[0],g[1]+g[2]*.1+12)}
   if(me){const h=me.d.ht/100*1.1,g=P(me.x,me.y,me.z+h+.18),a=me.act;
     if(a&&a.k==='shot'){const k=g[2],bh=Math.max(k*1.7,72),bx=g[0]+k*.75,by=g[1]+k*.1,m=cl(a.t/FULL,0,1),w=winW(me);X.fillStyle='#2a1230';X.beginPath();X.roundRect(bx-3,by-3,18,bh+6,9);X.fill();X.save();X.beginPath();X.roundRect(bx,by,12,bh,6);X.clip();X.fillStyle='#fff3df';X.fillRect(bx,by+bh*(1-m),12,bh*m);X.fillStyle=Math.abs(m-SWEET)<w?'#b8ffcf':'#3fd873';X.globalAlpha=.9;X.fillRect(bx,by+bh*(1-SWEET-w),12,bh*w*2);X.restore()}
     else if(G.ball.own!==me||!a){X.fillStyle='#ffd77a';X.beginPath();X.moveTo(g[0]-8,g[1]-10);X.lineTo(g[0]+8,g[1]-10);X.lineTo(g[0],g[1]);X.fill()}}
