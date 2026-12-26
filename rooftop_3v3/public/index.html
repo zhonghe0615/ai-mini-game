@@ -106,6 +106,8 @@ body.kb #stage.land .act{opacity:.85}
 #hero{position:relative}#sh{position:absolute;right:16px;top:calc(14px + var(--st));pointer-events:auto;--claude-color:#fff3df;--claude-background:#3a1a3c}
 #fs2{position:absolute;right:12px;top:calc(12px + var(--st));width:46px;height:46px;padding:0;border-radius:12px;background:var(--plum);pointer-events:auto}
 #hero h1{font-size:clamp(38px,12vw,52px);color:var(--cream);text-shadow:0 2px 0 var(--plum),0 0 18px #3a1a3c99}
+#wx,#saf{pointer-events:auto;display:inline-block;margin:10px 0 0;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.35;font-weight:700;text-decoration:none}
+#wx{background:var(--cream);color:var(--plum)}#saf{background:var(--sun);color:var(--plum)}
 #sheet{pointer-events:auto;flex:1;min-height:0;background:var(--plum);display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto}
 #sides{display:grid;grid-template-columns:1fr 1fr;flex:none}
 #sides button{padding:10px 16px;text-align:left;opacity:.55;font-size:14px}
@@ -129,7 +131,7 @@ body.kb #stage.land .act{opacity:.85}
 @media(orientation:landscape) and (max-height:560px){#menu{flex-direction:row}#hero{height:auto;width:36%}#sheet{max-width:none}}
 </style>
 <main id="menu">
- <div id="hero"><h1>天台三人场</h1><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
+ <div id="hero"><h1>天台三人场</h1><div id="wx" hidden>点右上角 ···<br>选“在浏览器打开”</div><a id="saf" hidden>用 Safari 打开</a><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
  <div id="sheet">
   <div id="sides"><button id="s0"></button><button id="s1"></button></div>
   <div id="body">
@@ -702,6 +704,12 @@ const resize=()=>{size();for(const t of[80,300,800])setTimeout(size,t)};addEvent
 const FS=document.fullscreenEnabled||document.webkitFullscreenEnabled,fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function full(on){const e=document.documentElement;try{const q=on?(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen?.()):(document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen?.());q?.catch?.(()=>{})}catch(e){}}
 // iPhone browsers have no fullscreen for pages; the home-screen icon is the only way there, so say how
+// WeChat cannot be left from a page, so say where its menu is. other iPhone browsers get a button that asks iOS for Safari
+{const ua=navigator.userAgent,wx=/MicroMessenger/i.test(ua),e=$('saf');$('wx').hidden=!wx;
+ e.hidden=wx||!/iPhone/.test(ua)||!!navigator.standalone||/Version\/[\d.]+.* Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPT\/|OPiOS|DuckDuckGo|MQQBrowser|UCBrowser|baidu|Quark/i.test(ua);
+ e.href='x-safari-'+location.href;let miss=false;
+ e.onclick=v=>{if(miss){v.preventDefault();navigator.clipboard?.writeText(location.href).then(()=>e.textContent='已复制，去 Safari 粘贴打开',()=>e.textContent=location.host);return}
+  setTimeout(()=>{if(!document.hidden){miss=true;e.textContent='没跳过去？点这里复制网址'}},1800)}}
 const app=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 for(const id of['fs','fs2']){$(id).hidden=!FS&&app;$(id).onclick=()=>{if(FS)return full(!fsOn());letGo();G.pause=true;dialog('<h2>打开全屏</h2><p>这个浏览器不允许网页直接全屏，添加到主屏幕后就是全屏：</p><p>1. 点浏览器的“分享”按钮</p><p>2. 选“添加到主屏幕”</p><p>3. 从桌面的“天台三人场”图标打开</p><div class="row"><button data-k="go">知道了</button></div>')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
