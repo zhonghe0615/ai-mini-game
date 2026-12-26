@@ -107,7 +107,13 @@ body.kb #stage.land .act{opacity:.85}
 #fs2{position:absolute;right:12px;top:calc(12px + var(--st));width:46px;height:46px;padding:0;border-radius:12px;background:var(--plum);pointer-events:auto}
 #hero h1{font-size:clamp(38px,12vw,52px);color:var(--cream);text-shadow:0 2px 0 var(--plum),0 0 18px #3a1a3c99}
 #wx,#saf{pointer-events:auto;display:inline-block;margin:10px 0 0;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.35;font-weight:700;text-decoration:none}
-#wx{background:var(--cream);color:var(--plum)}#saf{background:var(--sun);color:var(--plum)}
+#wx,#saf{position:relative;background:var(--sun);color:var(--plum);transform-origin:0 50%;animation:nudge 1.6s ease-in-out infinite}
+#saf{font-size:18px;padding:12px 18px}
+#wx::before,#saf::before{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--sun);animation:ping 1.6s ease-out infinite;pointer-events:none}
+#wx i{display:inline-block;font-style:normal;margin-left:6px;animation:point .8s ease-in-out infinite alternate}
+@keyframes nudge{0%,55%,100%{transform:none}25%{transform:scale(1.07)}}
+@keyframes ping{0%,20%{transform:none;opacity:.9}100%{transform:scale(1.16,1.5);opacity:0}}
+@keyframes point{to{transform:translate(4px,-4px)}}
 #sheet{pointer-events:auto;flex:1;min-height:0;background:var(--plum);display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto}
 #sides{display:grid;grid-template-columns:1fr 1fr;flex:none}
 #sides button{padding:10px 16px;text-align:left;opacity:.55;font-size:14px}
@@ -131,7 +137,7 @@ body.kb #stage.land .act{opacity:.85}
 @media(orientation:landscape) and (max-height:560px){#menu{flex-direction:row}#hero{height:auto;width:36%}#sheet{max-width:none}}
 </style>
 <main id="menu">
- <div id="hero"><h1>天台三人场</h1><div id="wx" hidden>点右上角 ···<br>选“在浏览器打开”</div><a id="saf" hidden>用 Safari 打开</a><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
+ <div id="hero"><h1>天台三人场</h1><div id="wx" hidden>点右上角 ···<i>↗</i><br>选“在浏览器打开”</div><a id="saf" hidden>用 Safari 打开</a><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
  <div id="sheet">
   <div id="sides"><button id="s0"></button><button id="s1"></button></div>
   <div id="body">
