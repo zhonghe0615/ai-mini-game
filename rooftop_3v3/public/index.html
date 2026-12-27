@@ -307,7 +307,27 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
 
 /* ---------- sound ---------- */
 let ac,out;
-function wire(c){ac=c;out=c.createDynamicsCompressor();out.threshold.value=-8;out.ratio.value=4;out.attack.value=.001;out.release.value=.08;const g=c.createGain();g.gain.value=2.9;out.connect(g).connect(c.destination)}
+function wire(c){ac=c;out=c.createDynamicsCompressor();out.threshold.value=-8;out.ratio.value=4;out.attack.value=.001;out.release.value=.08;const g=c.createGain(),m=c.createDynamicsCompressor();g.gain.value=2.2;m.threshold.value=-7;m.knee.value=3;m.ratio.value=20;m.attack.value=.001;m.release.value=.06;out.connect(g).connect(m).connect(c.destination);bake()}
+// the four sounds you hear most are modelled once, then replayed with small changes in pitch, level and brightness
+const SFX={};
+function bake(){const sr=ac.sampleRate,PI2=Math.PI*2,W=()=>Math.random()*2-1,lp=f=>1-Math.exp(-PI2*f/sr);
+  const mk=(n,d,f)=>{const b=ac.createBuffer(1,sr*d|0,sr),c=b.getChannelData(0);f(c);let m=0;for(const v of c)m=Math.max(m,Math.abs(v));for(let i=0;i<c.length;i++)c[i]*=.9/m*Math.min(1,(c.length-i)/(sr*.02));SFX[n]=b};
+  const ring=(c,at,k,L)=>{for(const[f,a,d]of L)for(let i=at*sr|0,j=0;i<c.length&&j<d*sr*7;i++,j++)c[i]+=k*a*Math.sin(PI2*f*j/sr)*Math.exp(-j/sr/d)};
+  const slap=(c,at,k,f,d)=>{let y=0;const q=lp(f);for(let i=at*sr|0,j=0;i<c.length&&j<d*sr*7;i++,j++){y+=(W()-y)*q;c[i]+=k*y*Math.exp(-j/sr/d)}};
+  const drop=(c,f0,f1,tf,a,d)=>{let ph=0;for(let i=0;i<c.length;i++){const t=i/sr;ph+=PI2*(f1+(f0-f1)*Math.exp(-t/tf))/sr;c[i]+=a*Math.sin(ph)*Math.exp(-t/d)}};
+  const echo=(c,L)=>{const s=c.slice();for(const[t,a,f]of L){let y=0;const q=lp(f),n=t*sr|0;for(let i=n;i<c.length;i++){y+=(s[i-n]-y)*q;c[i]+=a*y}}}; // off the parapet
+  // air inside a 24 cm ball rings at about 950, 1520, 2050 and 2570 Hz: that is the hollow ping on top of the thump
+  const air=[[946,.34,.050],[1520,.17,.032],[2050,.09,.022],[2570,.05,.015]];
+  mk('ball',.36,c=>{drop(c,240,115,.018,.50,.036);drop(c,640,380,.014,1,.026);ring(c,0,1.25,air);slap(c,0,3.4,4200,.007);echo(c,[[.034,.13,2400],[.061,.08,1500]])});
+  // a steel ring: uneven overtones, each split in two so it shimmers, then the hinge and the board rattle behind it
+  const rim=[[214,.45,.07],[417,.75,.13],[691,.80,.19],[1093,.55,.17],[1647,.38,.12],[2318,.24,.085],[3140,.12,.05]].flatMap(([f,a,d])=>[[f,a*.6,d],[f*1.013,a*.4,d*.9]]);
+  mk('rim',.8,c=>{ring(c,0,1,rim);ring(c,0,.6,air);drop(c,170,120,.03,.7,.05);slap(c,0,1.3,3000,.007);ring(c,.058,.30,rim);slap(c,.058,.5,2500,.006);ring(c,.103,.15,rim);echo(c,[[.034,.12,2600],[.061,.07,1700]])});
+  // cord sliding over leather: a rush that brightens, then the net snaps back up
+  mk('net',.5,c=>{let a=0,b=0,g=0;const G=lp(70);for(let i=0;i<c.length;i++){const t=i/sr,e=Math.min(1,t/.022)*Math.exp(-Math.max(0,t-.03)/.062)+(t>.125?.62*Math.min(1,(t-.125)/.007)*Math.exp(-(t-.125)/.042):0),hi=3600+3200*Math.min(1,t/.12),n=W();a+=(n-a)*lp(hi);b+=(a-b)*lp(1300);g+=(W()*7-g)*G;c[i]=(a-b)*e*(1+.55*cl(g,-1,1))}echo(c,[[.034,.10,3500]])});
+  // a pealess referee whistle: three close high notes beating against each other
+  mk('whis',.62,c=>{const L=.40,p=[0,0,0];for(let i=0;i<c.length;i++){const t=i/sr,e=Math.min(1,t/.012)*(t<L?1:Math.exp(-(t-L)/.016)),b=1-.07*Math.exp(-t/.014)-(t>L?.05*Math.min(1,(t-L)/.04):0);let v=0;[[2960,1],[3150,.85],[3395,.6]].forEach(([f,a],k)=>{p[k]+=PI2*f*b/sr;v+=a*(Math.sin(p[k])+.10*Math.sin(2*p[k]))});c[i]=e*(v*(.86+.14*Math.sin(PI2*31*t))+.22*W())}echo(c,[[.034,.16,3600],[.061,.10,3000],[.095,.06,2400]])})}
+function play(n,v,rate=1,cut=0,at=0){if(!ac||!cfg.aud||G.demo||!SFX[n])return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=SFX[n];s.playbackRate.value=rate;g.gain.value=v;let o=s;if(cut){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=cut;l.Q.value=.3;o=s.connect(l)}o.connect(g).connect(out);s.start(ac.currentTime+at)}
+const blow=(at=.05)=>play('whis',.17,rnd(.985,1.015),0,at),clang=(k=1)=>play('rim',.62*k,rnd(.94,1.06),2200+6500*k);
 // sound is off until the player asks for it. 'playback' keeps it audible when the iPhone is switched to silent;
 // it also stops other apps' music, so it is only claimed while sound is on
 function wake(){if(!cfg.aud)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(!ac)wire(new(window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume()}catch(e){}}
@@ -317,13 +337,13 @@ function showSnd(){$('vol').classList.toggle('on',!!cfg.aud);$('vol').setAttribu
 function setSnd(on){cfg.aud=on?1:0;save();showSnd();if(on){wake();snd(660,.12,'sine',.2);setTimeout(()=>snd(990,.16,'sine',.2),110)}else{try{ac?.suspend();if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}}
 function snd(f,d=.08,type='sine',v=.15,to){if(!ac||!cfg.aud||G.demo)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
 function noise(d,f,q,v,to){if(!ac||!cfg.aud||G.demo)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;if(to)l.frequency.linearRampToValueAtTime(to,ac.currentTime+d);l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(out);s.start()}
-// rubber on concrete: a mid thump phone speakers can play, plus a slap
-function thud(k=1){const j=rnd(.94,1.07);snd(620*j,.085,'triangle',.95*k,340);snd(230*j,.10,'sine',.30*k,130);snd(980*j,.05,'sine',.30*k,720);noise(.03,1900,.7,2.2*k);noise(.07,800,1.1,1.8*k)}
+// a harder bounce is louder and brighter
+function thud(k=1){play('ball',1.6*k,rnd(.95,1.05),1600+7000*k*k)}
 // Android plays full patterns. iPhone has no vibration API: a real tap on the contact button ticks by itself,
 // and older iOS also accepts scripted ticks just after a touch.
 function buzz(...pat){if(G.demo||!cfg.vib)return;try{if(navigator.vibrate)navigator.vibrate(pat);else if('switch'in HTMLInputElement.prototype)$('hsw').click()}catch(e){}}
 const squeak=()=>noise(.09,2500,9,.35,3300);
-function swish(){if(!ac||!cfg.aud||G.demo)return;const n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2*.3;const s=ac.createBufferSource();s.buffer=b;s.connect(out);s.start()}
+function swish(k=1){play('net',.34*k,rnd(.94,1.06))}
 
 /* ---------- match state ---------- */
 const HX=0,HY=1.6,RZ=3.05,ARC=6.75,DIFK=[.7,1,1.2],AIK=[1.05,1.55,2.1];
@@ -351,7 +371,7 @@ function check(t){
 function ckPass(){const b=G.ball,p=b.own;if(G.ph!=='check'||b.st!=='held'||G.ck>1)return;
   const to=G.tm[1-p.t][p.i];Object.assign(b,{st:'pass',chk:1,own:null,x0:p.x,y0:p.y,z0:1.3,t:0,T:.34,to,by:p,tried:new Set()});p.act={k:'land',t:0,ps:1};G.ck++;snd(420,.07,'triangle',.08)}
 // play stops, then team t starts again from a check ball
-function whistle(t,msg){if(G.ph==='dead')return;G.ph='dead';G.nx=t;if(G.ball.st==='loose')G.ball.st='drop';G.pt=1.1;G.pick=G.help=null;if(msg)say(msg);snd(2100,.3,'square',.04)}
+function whistle(t,msg){if(G.ph==='dead')return;G.ph='dead';G.nx=t;if(G.ball.st==='loose')G.ball.st='drop';G.pt=1.1;G.pick=G.help=null;if(msg)say(msg);blow(msg==='进攻超时'?.5:.05)}
 const BX=8.6,BY=-.9,outB=o=>Math.abs(o.x)>BX||o.y<BY; // the painted lines in courtTex sit at the same places
 function give(p){const b=G.ball;b.st='held';b.own=p;b.tch=p.t;p.act=null;p.dp=Math.PI/2;p.xo=0;p.hold=true;p.dead=false;b.h0=[b.x,b.y,b.z];b.ht=0;p.hs=((b.x-p.x)*(p.fy)-(b.y-p.y)*p.fx)>0?1:-1;p.think=.35;if(p.t===0)G.me=p}
 // loose balls: a player has to get his hands on the ball (arm's length from the shoulders, which he can lower), then pull it in.
@@ -697,7 +717,7 @@ function step(dt){
       if(rnd()<.14){const D=dist(b.by,b.to)||1,ux=(b.to.x-b.x0)/D,uy=(b.to.y-b.y0)/D,s=rnd()<.5?-1:1,v=rnd(5,9);say('碰到球了！',700);noise(.05,900,1,1);G.ph='loose';Object.assign(b,{st:'loose',own:null,vx:(ux*.7-uy*s*.7)*v,vy:(uy*.7+ux*s*.7)*v,vz:rnd(.5,2),dead:.3,tch:q.t});autoMe();return}}
     if(k>=1){const c=b.chk;b.chk=0;give(b.to);if(c){if(G.ck===1)G.pt=.8;else{G.ph='live';if(G.poss===0)say('开始进攻！',700)}}}}
   else if(b.st==='shot'){b.t+=dt;const k=Math.min(1,b.t/b.T);b.x=b.x0+(HX+b.ex-b.x0)*k;b.y=b.y0+(HY+b.ey-b.y0)*k;b.z=b.z0+(RZ+.05-b.z0)*k+4*b.pk*k*(1-k);
-    if(k>=1){if(b.made)score();else if(b.fl){Object.assign(b,{st:'drop',vx:rnd(-1.5,1.5),vy:rnd(1,2.5),vz:2});whistle(b.by.t,'投篮犯规！'+(b.by.t?'对方':'我方')+'球权')}else{snd(260,.12,'square',.06);G.ph='loose';const a=Math.atan2(b.y0-HY,b.x0)+rnd(-1.3,1.3),v=rnd(1.4,4.6),sa=Math.abs(Math.sin(a));Object.assign(b,{st:'loose',vx:-Math.cos(a)*v*(rnd()<.6?1:-1),vy:sa>.55?sa*v+.6:rnd(-1.6,2),vz:rnd(2,3.6),dead:.12});autoMe()}}}
+    if(k>=1){if(b.made)score();else if(b.fl){Object.assign(b,{st:'drop',vx:rnd(-1.5,1.5),vy:rnd(1,2.5),vz:2});whistle(b.by.t,'投篮犯规！'+(b.by.t?'对方':'我方')+'球权')}else{clang(rnd(.7,1));G.ph='loose';const a=Math.atan2(b.y0-HY,b.x0)+rnd(-1.3,1.3),v=rnd(1.4,4.6),sa=Math.abs(Math.sin(a));Object.assign(b,{st:'loose',vx:-Math.cos(a)*v*(rnd()<.6?1:-1),vy:sa>.55?sa*v+.6:rnd(-1.6,2),vz:rnd(2,3.6),dead:.12});autoMe()}}}
   else if(b.st==='grab'){const p=b.g,far=dist(p,b);
     if(b.gt<0){if(far>.3){const s=Math.min(far-.3,2.4*dt)/far;p.x+=(b.x-p.x)*s;p.y+=(b.y-p.y)*s}b.g0=[b.x-p.x,b.y-p.y,b.z-p.z]} // step in and bend down to a low ball before lifting it
     const h=p.d.ht/182,yw=p.yaw??Math.atan2(p.fx,p.fy),k=cl((b.gt+=dt)/GRAB,0,1),e=k*k*(3-2*k),c=[Math.sin(yw)*.33*h,Math.cos(yw)*.33*h,1.10*h],f=Math.sin(k*Math.PI)*.2*cl(b.g0[2]-1.4,0,1); // a high ball comes down in front of the face
@@ -717,10 +737,10 @@ function landing(){const b=G.ball,h=Math.max(0,b.z-2),t=(b.vz+Math.sqrt(Math.max
 function score(){
   const b=G.ball,p=b.by;G.sc[p.t]+=b.pt;p.s.pts+=b.pt;p.s.m++;
   if(G.last&&G.last.p!==p&&G.last.p.t===p.t&&G.time-G.last.at<4.5)G.last.p.s.ast++;
-  G.net=.5;swish();if(b.dunk){buzz(...(b.post?[60,30,180]:[40,20,110]));snd(140,.35,'square',.16,50);noise(.3,500,.8,.6);G.shk=b.pow?.55:.35;burst(b.pow?40:26,[1.3,.7,.25],b.pow?5:4);if(b.pow)G.flash=.22}else if(b.green)burst(16,[.5,1.2,.65]);else burst(8,WET,2);
+  G.net=.5;swish();if(b.dunk){buzz(...(b.post?[60,30,180]:[40,20,110]));clang(b.pow?1.25:1);G.shk=b.pow?.55:.35;burst(b.pow?40:26,[1.3,.7,.25],b.pow?5:4);if(b.pow)G.flash=.22}else if(b.green)burst(16,[.5,1.2,.65]);else{burst(8,WET,2);if(rnd()<.4)clang(.3)}if(b.fl)blow(.25);
   say(b.fl?'进球有效，造成犯规！':b.post?'隔扣！扣翻了！':b.dunk&&b.pow?'突破暴扣！':b.dunk?'爆扣！':b.pow?'突破上篮！':b.green?'完美出手！':b.pt===3?'三分命中！':'进了！');
   G.ph='score';G.scT=p.t;G.nx=b.fl?p.t:1-p.t;G.pt=b.post?1.9:1.15;if(b.post)G.shk=.7;Object.assign(b,{st:'drop',vx:0,vy:.3,vz:-2});
-  if(b.dunk&&p.z>.3&&rnd()<(b.pow||b.post?.5:.3)){p.act={k:'hang',t:0,x:p.x,y:p.y,z:p.z,an:Math.atan2(p.y-HY,p.x-HX)};G.pt=HANG+.65;snd(95,.3,'square',.12,70)}hud()}
+  if(b.dunk&&p.z>.3&&rnd()<(b.pow||b.post?.5:.3)){p.act={k:'hang',t:0,x:p.x,y:p.y,z:p.z,an:Math.atan2(p.y-HY,p.x-HX)};G.pt=HANG+.65;clang(.4)}hud()}
 function finish(){
   if(G.demo)return newGame(true);
   G.ph='over';const w=G.sc[0]>G.sc[1];cfg[w?'w':'l']++;save();snd(440,.6,'square',.08);
