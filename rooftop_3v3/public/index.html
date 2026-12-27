@@ -53,7 +53,7 @@ h1,h2,.num{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-wei
 body.kb #base kbd,body.kb [data-key]::after{display:grid;place-items:center;position:absolute;width:24px;height:24px;border-radius:7px;background:var(--cream);color:var(--plum);font:700 14px/1 system-ui,sans-serif;box-shadow:0 2px 0 #3a1a3c88;pointer-events:none}
 body.kb #base kbd{transform:translate(-50%,-50%)}
 body.kb [data-key]::after{content:attr(data-key);right:-5px;top:-5px}
-body.kb #pause::after,body.kb #fs::after,body.kb #tc::after{width:18px;height:18px;border-radius:5px;font-size:11px}
+body.kb #pause::after,body.kb #fs::after,body.kb #tc::after,body.kb #vol::after{width:18px;height:18px;border-radius:5px;font-size:11px}
 body.kb #stage.land .act{opacity:.85}
 #stage.land #hint{bottom:14px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
 #stage.wide #hint{bottom:10px;font-size:13px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
@@ -64,6 +64,9 @@ body.kb #stage.land .act{opacity:.85}
 #stage.wide #bar div:last-child{flex-direction:row-reverse}
 #tc{position:absolute;right:10px;top:calc(114px + var(--st));width:46px;height:46px;padding:0;background:none;pointer-events:auto;opacity:.8}
 #tc span{display:block;padding:5px 0;border-radius:8px;background:var(--plum);color:var(--soft);font-size:13px;line-height:1.3}#tc.on{opacity:1}#tc.on span{color:var(--sun)}
+#vol{position:absolute;right:10px;top:calc(164px + var(--st));width:46px;height:46px;padding:0;background:none;pointer-events:auto;opacity:.8}
+#vol span{display:block;width:34px;margin:auto;padding:5px 0;border-radius:8px;background:var(--plum);color:var(--soft);line-height:0}#vol .y,#vol.on .n{display:none}#vol.on .y{display:inline}#vol.on{opacity:1}#vol.on span{color:var(--sun)}
+#stage.wide #vol{top:max(6px,var(--st));right:calc(max(12px,var(--sr)) + 162px)}
 #stage.wide #tc{top:max(6px,var(--st));right:calc(max(12px,var(--sr)) + 108px)}
 #card .tac{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
 #card .tac button{display:block;padding:9px 12px;text-align:left;background:var(--plum2);border-radius:12px}#card .tac b{display:block;font-size:16px}#card .tac small{display:block;font-size:12px;line-height:1.35;color:var(--soft)}
@@ -87,6 +90,7 @@ body.kb #stage.land .act{opacity:.85}
  <div id="bar"><div><span id="n0"></span><span class="num" id="p0">0</span></div><div><span>进攻</span><span class="num" id="ck">14</span></div><div><span id="n1"></span><span class="num" id="p1">0</span></div></div>
  <button id="pause" data-key="P" aria-label="暂停"><svg width="18" height="18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg></button>
  <button id="tc" data-key="T" aria-label="选战术"><span id="tcn">默认</span></button>
+ <button id="vol" data-key="M" aria-label="声音"><span><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5h3L9 3v12l-4-3.5H2z" fill="currentColor"/><path class="n" d="M12 6.5l4.5 5M16.500 6.500l-4.500 5"/><path class="y" d="M11.800 6.300q2 2.700 0 5.400M14 4q3.800 5 0 10"/></svg></span></button>
  <button id="fs" data-key="F" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button>
  <div id="toast" class="num" role="status"></div><div id="hint"></div>
  <button class="act" id="A" data-key="J">投篮</button><button class="act" id="B" data-key="K">传球</button><button class="act" id="C" data-key="L">加速</button><label class="act" id="D" data-key="I">对抗<input type="checkbox" switch id="Dsw" aria-label="对抗" tabindex="-1"></label><button class="act" id="E" data-key="U">挡拆</button>
@@ -276,7 +280,7 @@ const TEAMS=RAW.split('\n').map(l=>{const[h,...ps]=l.split('|'),[ab,city]=h.spli
 
 /* ---------- setup screen ---------- */
 const $=i=>document.getElementById(i);
-const CAMS=['低','中','高'];let cfg={t:[TEAMS.findIndex(t=>t.ab==='LAL'),TEAMS.findIndex(t=>t.ab==='SAS')],pk:[[0,1,2],[0,1,2]],goal:15,dif:1,w:0,l:0,snd:1,vib:1,turn:1,cam:1,away:0},side=0;
+const CAMS=['低','中','高'];let cfg={t:[TEAMS.findIndex(t=>t.ab==='LAL'),TEAMS.findIndex(t=>t.ab==='SAS')],pk:[[0,1,2],[0,1,2]],goal:15,dif:1,w:0,l:0,aud:0,vib:1,turn:1,cam:1,away:0},side=0;
 try{const o=JSON.parse(localStorage.getItem('rooftop3')||'null');if(o&&o.t&&TEAMS[o.t[0]]&&TEAMS[o.t[1]]&&o.pk&&o.pk.every(a=>a.length===3))cfg={...cfg,...o}}catch(e){}
 const save=()=>{try{localStorage.setItem('rooftop3',JSON.stringify(cfg))}catch(e){}};
 const GOALS=[11,15,21],DIFS=['轻松','标准','硬仗'];
@@ -304,18 +308,22 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
 /* ---------- sound ---------- */
 let ac,out;
 function wire(c){ac=c;out=c.createDynamicsCompressor();out.threshold.value=-8;out.ratio.value=4;out.attack.value=.001;out.release.value=.08;const g=c.createGain();g.gain.value=2.9;out.connect(g).connect(c.destination)}
-function wake(){try{if(!ac)wire(new(window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume()}catch(e){}}
+// sound is off until the player asks for it. 'playback' keeps it audible when the iPhone is switched to silent;
+// it also stops other apps' music, so it is only claimed while sound is on
+function wake(){if(!cfg.aud)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(!ac)wire(new(window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume()}catch(e){}}
 // phones suspend audio after calls or app switches, so any touch wakes it
 for(const e of['pointerdown','touchend','keydown'])addEventListener(e,()=>{if(!G.demo)wake()},{capture:true,passive:true});
-function snd(f,d=.08,type='sine',v=.15,to){if(!ac||!cfg.snd||G.demo)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
-function noise(d,f,q,v,to){if(!ac||!cfg.snd||G.demo)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;if(to)l.frequency.linearRampToValueAtTime(to,ac.currentTime+d);l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(out);s.start()}
+function showSnd(){$('vol').classList.toggle('on',!!cfg.aud);$('vol').setAttribute('aria-pressed',!!cfg.aud)}
+function setSnd(on){cfg.aud=on?1:0;save();showSnd();if(on){wake();snd(660,.12,'sine',.2);setTimeout(()=>snd(990,.16,'sine',.2),110)}else{try{ac?.suspend();if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}}}
+function snd(f,d=.08,type='sine',v=.15,to){if(!ac||!cfg.aud||G.demo)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+function noise(d,f,q,v,to){if(!ac||!cfg.aud||G.demo)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;if(to)l.frequency.linearRampToValueAtTime(to,ac.currentTime+d);l.Q.value=q;g.gain.value=v;s.connect(l).connect(g).connect(out);s.start()}
 // rubber on concrete: a mid thump phone speakers can play, plus a slap
 function thud(k=1){const j=rnd(.94,1.07);snd(620*j,.085,'triangle',.95*k,340);snd(230*j,.10,'sine',.30*k,130);snd(980*j,.05,'sine',.30*k,720);noise(.03,1900,.7,2.2*k);noise(.07,800,1.1,1.8*k)}
 // Android plays full patterns. iPhone has no vibration API: a real tap on the contact button ticks by itself,
 // and older iOS also accepts scripted ticks just after a touch.
 function buzz(...pat){if(G.demo||!cfg.vib)return;try{if(navigator.vibrate)navigator.vibrate(pat);else if('switch'in HTMLInputElement.prototype)$('hsw').click()}catch(e){}}
 const squeak=()=>noise(.09,2500,9,.35,3300);
-function swish(){if(!ac||!cfg.snd||G.demo)return;const n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2*.3;const s=ac.createBufferSource();s.buffer=b;s.connect(out);s.start()}
+function swish(){if(!ac||!cfg.aud||G.demo)return;const n=ac.sampleRate*.25,b=ac.createBuffer(1,n,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**2*.3;const s=ac.createBufferSource();s.buffer=b;s.connect(out);s.start()}
 
 /* ---------- match state ---------- */
 const HX=0,HY=1.6,RZ=3.05,ARC=6.75,DIFK=[.7,1,1.2],AIK=[1.05,1.55,2.1];
@@ -805,7 +813,7 @@ const keyMove=ramp=>{const x=(held.KeyD||held.ArrowRight?1:0)-(held.KeyA||held.A
   const soft=ramp&&!inp.m&&G.ball.own===G.me&&!spr,k=soft?.5:1;inp=m?{x:x/m*k,y:y/m*k,m:k,key:1}:{x:0,y:0,m:0};if(soft&&m)keyT=setTimeout(keyMove,140)};
 const kb=on=>document.body.classList.toggle('kb',on);if(matchMedia('(hover:hover) and (pointer:fine)').matches)kb(true);
 addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)kb(true)});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false)},true);
-addEventListener('keydown',e=>{if(G.demo||e.repeat)return;if(e.metaKey||e.ctrlKey||e.altKey)return;if(tacOpen()){const i=+(/^(?:Digit|Numpad)([1-6])$/.exec(e.code)||[])[1];if(i)setTac(Object.keys(MY)[i-1]);else if(e.code==='Escape'||e.code==='KeyT')setTac();return}if(e.code==='KeyT')return pickTac();if(e.code==='Escape'||e.code==='KeyP')return G.pause||pause();if(e.code==='KeyF')return $('fs').click();held[e.code]=1;if(KEY[e.code])press(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keyMove(true)}});
+addEventListener('keydown',e=>{if(G.demo||e.repeat)return;if(e.metaKey||e.ctrlKey||e.altKey)return;if(tacOpen()){const i=+(/^(?:Digit|Numpad)([1-6])$/.exec(e.code)||[])[1];if(i)setTac(Object.keys(MY)[i-1]);else if(e.code==='Escape'||e.code==='KeyT')setTac();return}if(e.code==='KeyT')return pickTac();if(e.code==='Escape'||e.code==='KeyP')return G.pause||pause();if(e.code==='KeyF')return $('fs').click();if(e.code==='KeyM')return $('vol').click();held[e.code]=1;if(KEY[e.code])press(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keyMove(true)}});
 addEventListener('keyup',e=>{held[e.code]=0;if(G.demo)return;if(KEY[e.code])lift(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code))keyMove()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // the page never zooms: pinch, double tap and ctrl+wheel are all swallowed (iPhone ignores user-scalable=no)
@@ -814,19 +822,20 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 self.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width, initial-scale=1';requestAnimationFrame(()=>m.content=c)}});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 function dialog(h){$('card').innerHTML=h;$('dlg').hidden=false;$('card').querySelector('button').focus()}
-function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div>${document.body.classList.contains('kb')?'<p>键盘：WASD 或方向键移动，轻点一下是换手运球。J 投篮/起跳，K 传球/抢断，L 加速/换人，I 对抗，U 挡拆/协防，T 选战术，P 或 Esc 暂停，F 全屏。</p>':''}<p>点一下“加速”就开始快跑，进攻时松手也会一直亮着，可以直接再按“投篮”；再点一下，或者松开、轻推摇杆就停。快跑会耗体力。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。加速冲进油漆区按下去就会攻筐，有人挡着也会硬上，但更难进；没加速时，个子越高、内线越强，够得着的距离越远，离得远就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。</p><p>二次运球：运过球再做假动作，球就收起来了，之后只能投或传；还推着摇杆不放就会被吹二次运球。接球后先别动，直接做假动作，之后还可以运球突破。</p><p>对手也会做假动作，而且各有习惯：投三分多的更常真投，内线强的爱突破，助攻多的爱传球，防守时别急着起跳。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手。防守压力越大绿区越窄，身边没人时最宽；巨星被贴防时也不会窄太多。命中绿区会有提示音和绿光。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
+function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div>${document.body.classList.contains('kb')?'<p>键盘：WASD 或方向键移动，轻点一下是换手运球。J 投篮/起跳，K 传球/抢断，L 加速/换人，I 对抗，U 挡拆/协防，T 选战术，M 开关声音，P 或 Esc 暂停，F 全屏。</p>':''}<p>点一下“加速”就开始快跑，进攻时松手也会一直亮着，可以直接再按“投篮”；再点一下，或者松开、轻推摇杆就停。快跑会耗体力。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。加速冲进油漆区按下去就会攻筐，有人挡着也会硬上，但更难进；没加速时，个子越高、内线越强，够得着的距离越远，离得远就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。</p><p>二次运球：运过球再做假动作，球就收起来了，之后只能投或传；还推着摇杆不放就会被吹二次运球。接球后先别动，直接做假动作，之后还可以运球突破。</p><p>对手也会做假动作，而且各有习惯：投三分多的更常真投，内线强的爱突破，助攻多的爱传球，防守时别急着起跳。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手。防守压力越大绿区越窄，身边没人时最宽；巨星被贴防时也不会窄太多。命中绿区会有提示音和绿光。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.aud?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
 $('pause').onclick=pause;
 // the game waits while he picks. a tap outside, Esc or T leaves it as it was
 function showTac(){const n=$('tcn'),k=G.my;n.textContent=MY[k][0];$('tc').classList.toggle('on',k!=='even')}
 function pickTac(){if(G.demo||G.pause||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>选战术</h2><div class="tac">${Object.entries(MY).map(([k,m],i)=>`<button data-t="${k}" aria-pressed="${k===G.my}"><b>${document.body.classList.contains('kb')?i+1+' ':''}${m[1]}</b><small>${m[2]}</small></button>`).join('')}</div>`);$('card').querySelector('[aria-pressed=true]').focus()}
 function setTac(k){$('dlg').hidden=true;G.pause=false;if(!k||k===G.my)return;G.my=k;showTac();if(G.poss===0)callPlay(0);else{G.trap=rnd()<TAC[k].trap;G.trT=0}say('战术：'+MY[k][1],1000)}
 const tacOpen=()=>!$('dlg').hidden&&!!$('card').querySelector('.tac');
+$('vol').onclick=()=>{setSnd(!cfg.aud);say(cfg.aud?'声音已打开':'声音已关闭',1000)};showSnd();
 $('tc').onclick=pickTac;$('dlg').addEventListener('click',e=>{if(!tacOpen())return;const b=e.target.closest('[data-t]');if(b)setTac(b.dataset.t);else if(e.target===$('dlg'))setTac()});
 $('card').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   if(k==='cam'){cfg.cam=(cfg.cam+1)%3;save();e.target.textContent='镜头高度：'+CAMS[cfg.cam];size();return}
   if(k==='turn'){cfg.turn=cfg.turn?0:1;save();e.target.textContent='画面：'+(cfg.turn?'横着':'竖着');size();return}
   if(k==='vib'){cfg.vib=cfg.vib?0:1;save();e.target.textContent='震动：'+(cfg.vib?'开':'关');$('Dsw').disabled=!cfg.vib;buzz(40);return}
-  if(k==='snd'){cfg.snd=cfg.snd?0:1;save();e.target.textContent='声音：'+(cfg.snd?'开':'关');return}
+  if(k==='snd'){setSnd(!cfg.aud);e.target.textContent='声音：'+(cfg.aud?'开':'关');return}
   $('dlg').hidden=true;if(k==='go')G.pause=false;else if(k==='again')start();else home()};
 function start(){if(FS&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full(true);wake();
   letGo();sprE=phyU=-1e9;newGame(false);showTac();$('menu').hidden=true;$('hud').hidden=false;size();say(EG[1]?'锁定竖屏再横着拿，画面更大':'先到'+cfg.goal+'分',EG[1]?2600:1300)}
