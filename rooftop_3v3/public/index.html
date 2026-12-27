@@ -53,7 +53,7 @@ h1,h2,.num{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-wei
 body.kb #base kbd,body.kb [data-key]::after{display:grid;place-items:center;position:absolute;width:24px;height:24px;border-radius:7px;background:var(--cream);color:var(--plum);font:700 14px/1 system-ui,sans-serif;box-shadow:0 2px 0 #3a1a3c88;pointer-events:none}
 body.kb #base kbd{transform:translate(-50%,-50%)}
 body.kb [data-key]::after{content:attr(data-key);right:-5px;top:-5px}
-body.kb #pause::after,body.kb #fs::after{width:18px;height:18px;border-radius:5px;font-size:11px}
+body.kb #pause::after,body.kb #fs::after,body.kb #tc::after{width:18px;height:18px;border-radius:5px;font-size:11px}
 body.kb #stage.land .act{opacity:.85}
 #stage.land #hint{bottom:14px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
 #stage.wide #hint{bottom:10px;font-size:13px;color:var(--cream);text-shadow:0 1px 3px var(--plum)}
@@ -62,6 +62,13 @@ body.kb #stage.land .act{opacity:.85}
 #stage.wide #bar .num{font-size:24px}
 #stage.wide #bar div:first-child{flex-direction:row}
 #stage.wide #bar div:last-child{flex-direction:row-reverse}
+#tc{position:absolute;right:10px;top:calc(114px + var(--st));width:46px;height:46px;padding:0;background:none;pointer-events:auto;opacity:.8}
+#tc span{display:block;padding:5px 0;border-radius:8px;background:var(--plum);color:var(--soft);font-size:13px;line-height:1.3}#tc.on{opacity:1}#tc.on span{color:var(--sun)}
+#stage.wide #tc{top:max(6px,var(--st));right:calc(max(12px,var(--sr)) + 108px)}
+#card .tac{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:10px}
+#card .tac button{display:block;padding:9px 12px;text-align:left;background:var(--plum2);border-radius:12px}#card .tac b{display:block;font-size:16px}#card .tac small{display:block;font-size:12px;line-height:1.35;color:var(--soft)}
+#stage.land #card:has(.tac){max-width:680px;padding:14px 18px}#stage.land #card:has(.tac) h2{font-size:26px;margin:0}#stage.land #card .tac{grid-template-columns:repeat(3,1fr)}
+#card .tac button[aria-pressed=true]{background:var(--sun);color:var(--plum)}#card .tac button[aria-pressed=true] small{color:var(--plum)}
 #stage.wide #pause{top:max(6px,var(--st));right:max(12px,var(--sr))}
 #stage.wide #fs{top:max(6px,var(--st));right:calc(max(12px,var(--sr)) + 54px)}
 #stage.wide #E{left:calc(168px + var(--sl));bottom:112px;width:66px;height:66px}
@@ -79,6 +86,7 @@ body.kb #stage.land .act{opacity:.85}
  <div id="stick"><div id="base"><div id="knob"></div><kbd style="left:50%;top:-4px">W</kbd><kbd style="left:50%;top:calc(100% + 4px)">S</kbd><kbd style="left:-4px;top:50%">A</kbd><kbd style="left:calc(100% + 4px);top:50%">D</kbd></div><div id="stam"><i></i></div></div>
  <div id="bar"><div><span id="n0"></span><span class="num" id="p0">0</span></div><div><span>进攻</span><span class="num" id="ck">14</span></div><div><span id="n1"></span><span class="num" id="p1">0</span></div></div>
  <button id="pause" data-key="P" aria-label="暂停"><svg width="18" height="18"><path d="M3 1h4v16H3zM11 1h4v16h-4z" fill="currentColor"/></svg></button>
+ <button id="tc" data-key="T" aria-label="选战术"><span id="tcn">默认</span></button>
  <button id="fs" data-key="F" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button>
  <div id="toast" class="num" role="status"></div><div id="hint"></div>
  <button class="act" id="A" data-key="J">投篮</button><button class="act" id="B" data-key="K">传球</button><button class="act" id="C" data-key="L">加速</button><label class="act" id="D" data-key="I">对抗<input type="checkbox" switch id="Dsw" aria-label="对抗" tabindex="-1"></label><button class="act" id="E" data-key="U">挡拆</button>
@@ -317,12 +325,12 @@ const hd=p=>hyp(p.x-HX,p.y-HY),is3=p=>hd(p)>ARC||(Math.abs(p.x)>6.6&&p.y<3),dist
 function newGame(demo){
   const mk=t=>cfg.pk[t].map(i=>TEAMS[cfg.t[t]].ps[i]).sort((a,b)=>a.ht-b.ht).map((d,i)=>({d,t,i,kit:kitOf(t),city:TEAMS[cfg.t[t]].city,hs:-1,x:rnd(-5,5),y:rnd(4,9),vx:0,vy:0,z:0,vz:0,fx:0,fy:-1,ph:rnd(6),st:1,stun:0,cool:0,boost:0,act:null,think:0,gt:0,gx:0,gy:6,s:{pts:0,reb:0,ast:0,stl:0,blk:0,m:0,a:0,f:0}}));
   const a=mk(0),b=mk(1);
-  G={demo,all:[...a,...b],tm:[a,b],sc:[0,0],ball:{x:0,y:9,z:1,vx:0,vy:0,vz:0,st:'held',own:null},poss:0,clk:14,ph:'check',pt:1,me:a[0],pause:false,net:0,fx:[],trail:[],last:null,rec:null,flash:0,cut:0};
+  G={demo,all:[...a,...b],tm:[a,b],sc:[0,0],ball:{x:0,y:9,z:1,vx:0,vy:0,vz:0,st:'held',own:null},poss:0,clk:14,ph:'check',pt:1,me:a[0],my:'even',pause:false,net:0,fx:[],trail:[],last:null,rec:null,flash:0,cut:0};
   if(demo){G.all=G.tm[side];G.all.forEach((p,i)=>{p.x=[-.92,.02,.94][i];p.y=[5.85,6.3,5.85][i];p.fx=[.18,0,-.2][i];p.fy=1;p.yaw=undefined});const p=G.all[1];Object.assign(G.ball,{x:p.x,y:p.y+.31*p.d.ht/182,z:1.13*p.d.ht/182,own:p});return}
   check(0);hud();
 }
 function check(t){
-  G.poss=t;G.clk=14;G.ph='check';G.ck=0;G.pt=t===0?4:.9;G.last=null;G.rec=null;G.pick=G.help=null;G.cut=.3;
+  G.trS=0;plan(t);G.poss=t;G.clk=14;G.ph='check';G.ck=0;G.pt=t===0?4:.9;G.last=null;G.rec=null;G.pick=G.help=null;G.cut=.3;
   const o=G.tm[t],d=G.tm[1-t],pos=[[0,8.6],[-5.2,6],[5.2,4.6]];
   const lead=[...o].sort((a,b)=>b.d.pas+b.d.spd-a.d.pas-a.d.spd)[0],ord=[lead,...o.filter(p=>p!==lead)];
   G.all.forEach(p=>{p.act=null;p.stun=p.boost=p.down=p.aip=p.kn=p.jt=0;p.fkB=undefined;p.fkd=false});
@@ -345,7 +353,7 @@ function handGap(p,b){const H=p.d.ht/100,z=b.z-p.z,hi=H*.82,lo=H*.28;return hyp(
 const reaching=p=>{const b=G.ball;return!G.demo&&(b.st==='grab'?b.g===p:b.st==='loose'&&G.ph==='loose'&&p.stun<=0&&!(p.down>0)&&handGap(p,b)<.55)};
 function win(p){ // possession gained from a loose ball, steal or interception
   const tv=p.t!==G.poss;if(tv){G.poss=p.t;G.last=null;if(p.t===1)G.me=nearest(G.tm[0],p)}
-  G.clk=14;give(p);if(tv)whistle(p.t);else G.ph='live'}
+  G.clk=14;callPlay(p.t);give(p);if(tv)whistle(p.t);else G.ph='live'}
 const mixv=(a,b,t)=>a+(b-a)*t;
 const nearest=(l,o,ex)=>l.filter(p=>p!==ex).reduce((a,b)=>dist(a,o)<dist(b,o)?a:b);
 let toastT;
@@ -486,8 +494,10 @@ function doPass(p,to){
   const b=G.ball,D=dist(p,to);Object.assign(b,{st:'pass',own:null,x0:p.x,y0:p.y,z0:1.4,t:0,T:.12+D/13,to,by:p,tried:new Set()});
   G.last={p,at:G.time};p.act={k:'land',t:0,ps:1};if(p.t===0)G.me=to;snd(420,.07,'triangle',.08);
 }
+// how far the closest defender stands from the line of a pass
+const gapTo=(p,q)=>Math.min(3,...G.tm[1-p.t].map(d=>{const x=q.x-p.x,y=q.y-p.y,k=cl(((d.x-p.x)*x+(d.y-p.y)*y)/(x*x+y*y||1),0,1);return k<.12?3:hyp(d.x-p.x-x*k,d.y-p.y-y*k)}));
 function pickPass(p){const ms=G.tm[p.t].filter(q=>q!==p);if(p===G.me&&!G.demo&&inp.m>.3){const f=q=>((q.x-p.x)*inp.x+(q.y-p.y)*inp.y)/dist(p,q);return f(ms[0])>f(ms[1])?ms[0]:ms[1]}
-  const o=q=>dist(q,nearest(G.tm[1-p.t],q))+(hd(q)<3?1.2:0);return o(ms[0])>o(ms[1])?ms[0]:ms[1]}
+  const o=q=>dist(q,nearest(G.tm[1-p.t],q))+(hd(q)<3?1.2:0)-(p.t===1?Math.max(0,1-gapTo(p,q))*4:0);return o(ms[0])>o(ms[1])?ms[0]:ms[1]}
 function drive(p){
   if(p.act||p.dead||p.cool>0||p.st<.2||G.ball.own!==p||G.ph!=='live')return;
   p.boost=.4;p.cool=.9;cross(p,.26);dust(p.x,p.y,5);squeak();p.st-=.2;snd(200,.1,'sawtooth',.05,340);
@@ -505,36 +515,73 @@ function steal(p){
 }
 function autoMe(){if(!G.demo&&G.ball.own?.t!==0)G.me=nearest(G.tm[0],G.ball)}
 
+/* ---------- tactics ---------- */
+// the opponent picks one from the score before every check ball, the user picks his own from the button. they only change what the computer-run players decide to do, never how good they are.
+// three, rim: how much more he wants those shots; pat: how much he turns down guarded shots early in the clock; gap, sag: how close he guards on and off the ball;
+// hands: reaching and shoving; trap: chance of sending a second defender in a possession; plays: how often each set is called
+const TAC={
+  even:{three:0,rim:0,pat:.5,need:1.02,gap:1.05,sag:2.1,hands:1,trap:0,plays:{move:3,iso:1,pick:1.5,kick:1,post:1}},
+  push:{three:.10,rim:0,pat:.25,need:.98,gap:.95,sag:1.8,hands:1.3,trap:.25,plays:{move:1,iso:1,pick:2,kick:2,post:.5},msg:'对手提速追分！'},
+  chase:{three:.28,rim:0,pat:0,need:.94,gap:.85,sag:1.5,hands:1.6,trap:.75,plays:{iso:.6,pick:1,kick:4},msg:'对手全力追分！'},
+  keep:{three:-.06,rim:.10,pat:.6,need:1,gap:1.1,sag:2.4,hands:.8,trap:0,plays:{move:1.5,iso:1,pick:2,post:2},msg:'对手稳着打，主攻内线'},
+  stall:{three:-.08,rim:.12,pat:.9,need:1,gap:1.2,sag:2.8,hands:.45,trap:0,plays:{move:1.5,pick:2.5,post:2},msg:'对手不急了，耐心找机会'},
+  close:{three:0,rim:.05,pat:.5,need:1.02,gap:.92,sag:1.9,hands:1,trap:.2,plays:{iso:4,pick:2},msg:'关键球，对手要靠王牌了'}};
+const tac=p=>TAC[p.t===1?G.tc:G.my]||TAC.even;
+// the user's list: button label, name, what his team mates do with it, and the set they run on offence
+const MY={even:['默认','默认战术','自由跑位，正常盯人'],push:['提速','提速追分','队友主动来挡拆；防守贴紧，偶尔包夹','pick'],chase:['猛追','全力追分','队友都拉到三分线外；防守频繁包夹','kick'],
+  keep:['内线','主攻内线','大个子进低位要球；防守收缩护篮','post'],stall:['耐心','耐心打','队友不停跑空位接应；防守退后，少犯规','flow'],close:['单打','王牌单打','队友拉开，让你一对一；防守贴紧','iso']};
+function readScore(){const a=G.sc[0],b=G.sc[1],g=cfg.goal,d=b-a,s=Math.max(3,Math.round(g*.2)),l=Math.round(g*.4);
+  return d<=-l||d<0&&g-a<=3&&d<=-s?'chase':g-Math.max(a,b)<=3&&Math.abs(d)<s?'close':d<=-s?'push':d>=l?'stall':d>=s?'keep':'even'}
+function callPlay(t){if(t===0){const k=MY[G.my]?.[3];G.play=k?{k,who:null,sd:rnd()<.5?-1:1}:null;return}
+  const w=tac(G.tm[1][0]).plays;let u=rnd(Object.values(w).reduce((a,b)=>a+b)),k;for(k in w)if((u-=w[k])<0)break;
+  const m=G.tm[1],top=f=>m.reduce((a,b)=>f(b)>f(a)?b:a);G.play={k,who:k==='iso'?top(p=>p.d.pts):k==='post'?top(p=>str(p)+p.d.ins*.5):null,sd:rnd()<.5?-1:1}}
+function plan(t){const k=readScore();if(k!==G.tc){G.tc=k;if(TAC[k].msg)say(TAC[k].msg,1300)}G.trap=rnd()<tac(G.tm[1-t][0]).trap;G.trT=0;callPlay(t)}
+// a second defender runs at the ball and leaves his own man open
+function trap(dt){const o=G.ball.own;if(!G.trap||G.ph!=='live'||!o||G.help||o.act||(G.trT-=dt)>0||G.clk>12.5||hd(o)<3.6)return;
+  const d=G.tm[1-o.t];if(!G.trS)say(o.t?'队友上去包夹！':'对手包夹！快传空位',900);G.trS=1;G.help={p:nearest(d.filter(q=>q!==d[o.i]&&q!==G.me),o),o,t:rnd(2,3)};G.trT=rnd(4,6)}
+
 /* ---------- AI ---------- */
 function aiBall(p,dt){
   if(p.act)return;const def=nearest(G.tm[1-p.t],p),h=hd(p);if(p.hold||p.dead){p.gx=p.x;p.gy=p.y}
   p.think-=dt;if(p.think>0)return;p.think=rnd(.28,.55);
-  const c=contest(p),ev=baseP(p)*(1-c*.62)*(is3(p)?3:2),late=G.clk<4;
-  if(h<5.5&&dist(p,def)<1.2&&str(p)>str(def)-6&&rnd()<.22){p.aip=.8;bump(p,def,.8)}
+  const T=tac(p),pl=p.t===1?G.play:null,early=cl((G.clk-5)/7,0,1),c=contest(p),ev=baseP(p)*(1-c*.62)*(is3(p)?3:2)+(is3(p)?T.three+(pl?.k==='kick'?.06:0):h<3.5?T.rim:0),late=G.clk<4,need=T.need+T.pat*early*c;
+  if(h<5.5&&dist(p,def)<1.2&&str(p)>str(def)-6&&rnd()<(pl?.who===p&&pl.k==='post'?.5:.22)){p.aip=.8;bump(p,def,.8)}
   if(p.fkd){p.fkd=false;if(afterFake(p))return}
-  if(atRim(p)&&rnd()<.85)return shoot(p,true);
+  if(atRim(p)&&rnd()<.85){const q=c>.55&&!late&&p.t===1?pickPass(p):null; // two on him at the rim: find the open man
+    return q&&dist(q,nearest(G.tm[1-p.t],q))>1.7&&gapTo(p,q)>.8&&rnd()<.5?doPass(p,q):shoot(p,true)}
   if(late&&G.clk<2.2)return shoot(p,true);
-  if(ev>(late?.6:1.02)&&rnd()<.55)return shoot(p,true);
-  if(aiFake(p))return;
+  if(ev>(late?.6:pl?.k==='pick'&&(pl.done||0)<2&&G.clk>8?need+.2:need)&&rnd()<.55)return shoot(p,true);
+  if(pl&&!p.dead&&G.clk>4){
+    // called screen: wait for it, then go off his shoulder
+    const k=G.pick;if(k?.o===p){if(k.k===0){p.gx=p.x;p.gy=p.y;p.run=false;p.think=.12;if(p.hold)dribble(p);return}
+      const a=hd(p)||1;p.gx=cl(k.d.x-(HY-p.y)/a*k.s*2,-7.6,7.6);p.gy=Math.max(.2,k.d.y+(HX-p.x)/a*k.s*2-.6);p.run=true;p.think=.4;pl.done=2;if(k.k===2)drive(p);return}
+    if(pl.k==='pick'&&!pl.done&&h>5&&!G.pick){const q=G.tm[p.t].filter(q=>q!==p).sort((a,b)=>str(b)-str(a))[0];pl.done=1;G.pick={p:q,o:p,d:def,s:rnd()<.5?-1:1,k:0,t:0};p.think=.1;return}
+    if(pl.done===2){pl.done=3;p.gx=0;p.gy=HY+.9;p.run=true;p.think=.45;drive(p);return}
+    // get it to the man the play is for
+    if(pl.who&&pl.who!==p&&!pl.fed&&(pl.k==='iso'||hd(pl.who)<4.5)&&dist(pl.who,nearest(G.tm[1-p.t],pl.who))>.9&&gapTo(p,pl.who)>.85&&rnd()<.6){pl.fed=1;return doPass(p,pl.who)}}
+  if(ev>need-.45&&aiFake(p))return;
   if(p.dead){const m=pickPass(p);if(dist(m,nearest(G.tm[1-p.t],m))>1.6?rnd()<.8:rnd()<.3)doPass(p,m);else if(rnd()<.4)shoot(p,true);return} // picked it up: pass or shoot
   const m=pickPass(p),mo=dist(m,nearest(G.tm[1-p.t],m));
-  if(mo>dist(p,def)+.7&&rnd()<.5||rnd()<.07)return doPass(p,m);
-  if(rnd()<.62){const s=def.x>p.x?-1:1;p.gx=h>4?p.x*.4+s*1.9:0;p.gy=h>4?Math.max(2.6,p.y-3.4):HY+.9;p.run=true;if(dist(p,def)<1.8&&rnd()<.4)drive(p)}
+  const lane=gapTo(p,m)>.85||late,mine=pl?.who===p&&dist(p,def)>.6?1.6:pl?.k==='kick'&&h<5?.1:.7;
+  if(lane&&(mo>dist(p,def)+mine&&rnd()<.5||rnd()<(T.pat>.5&&early>.4?.15:.07)))return doPass(p,m);
+  if(rnd()<(T.pat>.8&&early>.4?.5:pl?.who===p&&pl.k==='iso'?.8:.62)){const s=def.x>p.x?-1:1;p.gx=h>4?p.x*.4+s*1.9:0;p.gy=h>4?Math.max(2.6,p.y-3.4):HY+.9;p.run=true;if(dist(p,def)<1.8&&rnd()<.4)drive(p)}
   else{p.gx=cl(p.x+rnd(-3,3),-6,6);p.gy=cl(p.y+rnd(-1.5,1.5),3,9);p.run=false}
 }
 function aiOff(p,dt){
   p.gt-=dt;if(p.gt<0){p.gt=rnd(1.8,3.6);const mate=G.tm[p.t].find(q=>q!==p&&q!==G.ball.own)||p,h=G.ball.own||p;
-    let best=null,bs=-9;for(const s of SPOTS){const big=p.d.out<62,inn=hyp(s[0],s[1]-HY)<4.5;
-      const v=Math.min(4,hyp(s[0]-h.x,s[1]-h.y))+Math.min(3.5,hyp(s[0]-mate.gx,s[1]-mate.gy))+(inn?(big?1.5:-1):(big?-1.6:.6))+rnd(1.6);if(v>bs){bs=v;best=s}}
-    p.gx=best[0];p.gy=best[1];if(rnd()<.2){p.gx=0;p.gy=2.8;p.gt=1.1}}
+    const pl=G.play,flow=pl?.k==='flow',out=pl&&(pl.k==='kick'||pl.k==='iso'||pl.k==='post'||pl.k==='pick'&&p.t===0)?1.6:flow?.9:0;if(flow)p.gt=rnd(.9,1.7);let best=null,bs=-9;for(const s of SPOTS){const big=p.d.out<62&&out===0,inn=hyp(s[0],s[1]-HY)<4.5;
+      const v=Math.min(pl?.k==='iso'&&p.t===0?9:4,hyp(s[0]-h.x,s[1]-h.y))+(flow?Math.min(3,...G.tm[1-p.t].map(d=>hyp(s[0]-d.x,s[1]-d.y)))*1.2:0)+Math.min(3.5,hyp(s[0]-mate.gx,s[1]-mate.gy))+(inn?(big?1.5:-1):(big?-1.6:.6))+(inn?-out:out)+rnd(1.6);if(v>bs){bs=v;best=s}}
+    p.gx=best[0];p.gy=best[1];if(rnd()<(out?.08:.2)){p.gx=0;p.gy=2.8;p.gt=1.1}}
+  // whoever is stronger of the two without the ball posts up for the user
+  if(G.play?.k==='post'&&(p.t===1?G.play.who===p:G.tm[0].every(q=>q===p||q===G.ball.own||str(q)<str(p)||str(q)===str(p)&&q.i<p.i))){p.gx=G.play.sd*2;p.gy=2.9}
   p.run=false;
 }
 // called screen: run to the defender's shoulder, stand still until he hits it, then roll to the rim
 function aiPick(p,dt){
-  const k=G.pick,o=k.o,d=k.d,h=hd(o)||1,x=d.x-(HY-o.y)/h*k.s*.95,y=d.y+(HX-o.x)/h*k.s*.95;k.t+=dt;
-  if(k.k===0){p.gx=x;p.gy=y;p.run=true;if(dist(p,{x,y})<.4){k.k=1;k.t=0;p.vx=p.vy=0;say('挡好了，走！',800)}else if(k.t>3)G.pick=null}
+  const k=G.pick,o=k.o,d=k.d,h=hd(o)||1,x=cl(d.x-(HY-o.y)/h*k.s*.95,-8,8),y=Math.max(-.3,d.y+(HX-o.x)/h*k.s*.95);k.t+=dt;
+  if(k.k===0){p.gx=x;p.gy=y;p.run=true;if(dist(p,{x,y})<.4){k.k=1;k.t=0;p.vx=p.vy=0;if(p.t===0)say('挡好了，走！',800)}else if(k.t>3)G.pick=null}
   else if(k.k===1){p.gx=p.x;p.gy=p.y;p.run=false;
-    if(dist(p,d)<.9&&(d.vx*(p.x-d.x)+d.vy*(p.y-d.y))>.3){d.stun=Math.max(d.stun,cl(.75+(str(p)-str(d))*.006,.5,1.1));sparks((p.x+d.x)/2,(p.y+d.y)/2,1.25);thump(.7);buzz(28);say('挡住了！',700);k.k=2;k.t=0}
+    if(dist(p,d)<.9&&(d.vx*(p.x-d.x)+d.vy*(p.y-d.y))>.3){d.stun=Math.max(d.stun,cl(.75+(str(p)-str(d))*.006,.5,1.1)*(d===G.me?.6:1));sparks((p.x+d.x)/2,(p.y+d.y)/2,1.25);thump(.7);buzz(28);say(p.t===0?'挡住了！':'被掩护挡住了',700);k.k=2;k.t=0}
     else if(k.t>2.2){k.k=2;k.t=0}}
   else{p.gx=HX+Math.sign(p.x||1)*.6;p.gy=HY+1;p.run=true;if(k.t>2.2)G.pick=null}
 }
@@ -544,17 +591,18 @@ function call(){const b=G.ball,o=b.own;if(G.ph!=='live'||!o)return;
     G.pick={p,o,d,s:v<0?-1:1,k:0,t:0};say('来挡拆！',700)}
   else{if(G.help)return;const p=nearest(G.tm[0].filter(q=>q!==G.me&&q!==G.tm[0][o.i]),o);G.help={p,o,t:3.5};say('协防来了！',700)}}
 function aiDef(p,dt){
-  const m=G.tm[1-p.t][p.i],o=G.ball.own||G.ball.to||m;let man=m,gap=o.post?.8:1.05;
-  if(m!==o){gap=2.1;const od=G.tm[p.t][o.i];if(od&&hd(o)<4.6&&hd(od)>hd(o)+.3&&nearest(G.tm[p.t],o,od)===p){man=o;gap=.8}}
+  const m=G.tm[1-p.t][p.i],o=G.ball.own||G.ball.to||m;let man=m;const T=tac(p);let gap=o.post?.8:T.gap;
+  if(m!==o){gap=T.sag;const od=G.tm[p.t][o.i];if(od&&hd(o)<4.6&&hd(od)>hd(o)+.3&&nearest(G.tm[p.t],o,od)===p){man=o;gap=.8}}
   const hp=G.help?.p===p;if(hp){man=o;gap=.7}
   const h=Math.max(.6,hd(man)),k=1-Math.min(gap,h*.6)/h;
   p.gx=man.x*k+(man!==o?(o.x-man.x)*.14:0);p.gy=HY+(man.y-HY)*k;
-  if(hp){const q=nearest(G.tm[p.t],o,p),s=(p.x-q.x)*-(HY-o.y)+(p.y-q.y)*(HX-o.x)<0?-1:1;p.gx-=(HY-o.y)/h*s*.7;p.gy+=(HX-o.x)/h*s*.7} // trap from the open sidep.run=dist(p,{x:p.gx,y:p.gy})>1.4;
+  if(hp){const q=nearest(G.tm[p.t],o,p),s=(p.x-q.x)*-(HY-o.y)+(p.y-q.y)*(HX-o.x)<0?-1:1;p.gx-=(HY-o.y)/h*s*.7;p.gy+=(HX-o.x)/h*s*.7} // trap from the open side
+  p.run=dist(p,{x:p.gx,y:p.gy})>1.4;
   if(man===o&&o.act&&o.act.k!=='fake'&&dist(p,o)<1.9&&p.z===0&&!p.dec){p.dec=.8;if(rnd()<(o.act.k==='fin'?.55:.45)*(p.t===1?DIFK[cfg.dif]:1))p.jt=o.act.k==='fin'?.30:.28}
   if(p.dec>0){p.dec-=dt;if(p.dec<=0)p.dec=0}
   if(p.jt>0){p.jt-=dt;if(p.jt<=0){p.jt=0;jump(p)}}
-  if(man===o&&G.ball.own===o&&dist(p,o)<1.15&&!(p.aip>0)&&rnd()<dt*(p.t===1?.45*DIFK[cfg.dif]:.3)){p.aip=.8;if(rnd()<.5)bump(p,o,.7)}
-  if(man===o&&G.ball.own===o&&dist(p,o)<1.2&&rnd()<dt*(p.t===1?.14*DIFK[cfg.dif]:hp?.5:.07))steal(p);
+  if(man===o&&G.ball.own===o&&dist(p,o)<1.15&&!(p.aip>0)&&rnd()<dt*(p.t===1?.45*T.hands*DIFK[cfg.dif]:.3*T.hands)){p.aip=.8;if(rnd()<.5)bump(p,o,.7)}
+  if(man===o&&G.ball.own===o&&dist(p,o)<1.2&&rnd()<dt*(p.t===1?(hp?.3:.14*T.hands)*DIFK[cfg.dif]:hp?.5:.07*T.hands))steal(p);
 }
 
 /* ---------- simulation step ---------- */
@@ -562,7 +610,7 @@ function step(dt){
   const b=G.ball;G.time=(G.time||0)+dt;if(G.demo)return;G.net=Math.max(0,G.net-dt);if(sprL){sprS=inp.m<SMALL?sprS+dt:0;if(sprS>.18||G.poss!==0||G.ph!=='live'&&G.ph!=='shot'||G.me.st<=.03)sprOff()}G.flash=Math.max(0,G.flash-dt);if(G.grn&&(G.grn.t+=dt)>.9)G.grn=null;G.cut=Math.max(0,G.cut-dt);
   if(G.ph==='over')return;fxStep(dt);
   if(G.ph==='check'||G.ph==='score'||G.ph==='dead'){G.pt-=dt;if(G.pt<=0){if(G.ph==='score'){if(G.sc[G.scT]>=cfg.goal)return finish();check(G.nx)}else if(G.ph==='dead')check(G.nx);else ckPass()}}
-  if(G.pick&&(G.ph!=='live'||b.own!==G.pick.o))G.pick=null;if(G.help&&((G.help.t-=dt)<0||G.ph!=='live'||b.own!==G.help.o))G.help=null;
+  if(G.pick&&(G.ph!=='live'||b.own!==G.pick.o))G.pick=null;if(G.help&&((G.help.t-=dt)<0||G.ph!=='live'||b.own!==G.help.o))G.help=null;trap(dt);if(G.play?.k==='pick'&&!G.play.done&&b.own===G.me&&G.poss===0&&G.ph==='live'&&!G.me.act&&!G.me.hold&&hd(G.me)>5&&G.clk<13){G.play.done=1;call()}
   if(G.ph==='live'){G.clk-=dt;const o=b.own;
     if(G.clk<=0&&!(o&&o.act&&o.act.k!=='fake')){if(b.st==='pass')b.st='drop',b.own=null,b.vx=b.vy=b.vz=0;snd(180,.5,'square',.08);whistle(1-G.poss,'进攻超时')}}
   for(const p of G.all){
@@ -710,7 +758,7 @@ const put=(id,v)=>{if(labels[id]!==v){labels[id]=v;$(id).textContent=v}};
 function hud(){if(G.demo)return;for(const t of[0,1])paint($('n'+t).parentNode,t);put('p0',''+G.sc[0]);put('p1',''+G.sc[1]);put('n0',TEAMS[cfg.t[0]].city);put('n1',TEAMS[cfg.t[1]].city)}
 function live(){if(G.demo)return;put('ck',''+Math.max(0,Math.ceil(G.clk)));const o=G.poss===0&&G.ball.st!=='loose';
   put('A',G.me.post?'转身':o?(G.ball.own===G.me?['投篮','上篮','扣篮'][atRim(G.me)]:'投篮'):'起跳');put('B',o?'传球':'抢断');put('C',o||G.poss===0?'加速':'换人');
-  const cb=G.ph==='check'&&G.poss===0&&G.ck===0;if(cb)put('B','发球');put('E',G.poss===0?'挡拆':'协防');$('E').classList.toggle('on',!!(G.pick||G.help));$('C').classList.toggle('on',spr);
+  const cb=G.ph==='check'&&G.poss===0&&G.ck===0;if(cb)put('B','发球');put('E',G.poss===0?'挡拆':'协防');$('E').classList.toggle('on',G.pick?.o.t===0||G.help?.p.t===0);$('C').classList.toggle('on',spr);
   put('hint',cb?'点“发球”，和防守人完成 check ball':G.me.post?'靠打中：按投篮转身出手，或传给空位队友':o&&G.me.dead&&G.ball.own===G.me?'球已收起：只能投篮或传球，再运就是二次运球':o?(G.me.act?.k==='shot'?'到绿区松手':cfg.w+cfg.l<2?(spr?'冲到篮下再按投篮：上篮或扣篮':inp.m>.15&&inp.m<SMALL?'小拨换手，推到底变向':'按住投篮，到绿区松手；轻点是假动作'):''):cfg.w+cfg.l<2?'不推摇杆会自动防守；换人键按住是加速':'');
   $('stam').firstChild.style.width=G.me.st*100+'%'}
 function press(k){if(G.demo||G.pause||G.ph==='over')return;const p=G.me,has=G.ball.own===p,o=G.poss===0&&G.ball.st!=='loose';
@@ -755,7 +803,7 @@ const keyMove=ramp=>{const x=(held.KeyD||held.ArrowRight?1:0)-(held.KeyA||held.A
   const soft=ramp&&!inp.m&&G.ball.own===G.me&&!spr,k=soft?.5:1;inp=m?{x:x/m*k,y:y/m*k,m:k,key:1}:{x:0,y:0,m:0};if(soft&&m)keyT=setTimeout(keyMove,140)};
 const kb=on=>document.body.classList.toggle('kb',on);if(matchMedia('(hover:hover) and (pointer:fine)').matches)kb(true);
 addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey)kb(true)});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false)},true);
-addEventListener('keydown',e=>{if(G.demo||e.repeat)return;if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Escape'||e.code==='KeyP')return G.pause||pause();if(e.code==='KeyF')return $('fs').click();held[e.code]=1;if(KEY[e.code])press(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keyMove(true)}});
+addEventListener('keydown',e=>{if(G.demo||e.repeat)return;if(e.metaKey||e.ctrlKey||e.altKey)return;if(tacOpen()){const i=+(/^(?:Digit|Numpad)([1-6])$/.exec(e.code)||[])[1];if(i)setTac(Object.keys(MY)[i-1]);else if(e.code==='Escape'||e.code==='KeyT')setTac();return}if(e.code==='KeyT')return pickTac();if(e.code==='Escape'||e.code==='KeyP')return G.pause||pause();if(e.code==='KeyF')return $('fs').click();held[e.code]=1;if(KEY[e.code])press(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code)){e.preventDefault();keyMove(true)}});
 addEventListener('keyup',e=>{held[e.code]=0;if(G.demo)return;if(KEY[e.code])lift(KEY[e.code]);else if(/^Key[WASD]$|^Arrow/.test(e.code))keyMove()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 // the page never zooms: pinch, double tap and ctrl+wheel are all swallowed (iPhone ignores user-scalable=no)
@@ -764,8 +812,14 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 self.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.01){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width, initial-scale=1';requestAnimationFrame(()=>m.content=c)}});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 function dialog(h){$('card').innerHTML=h;$('dlg').hidden=false;$('card').querySelector('button').focus()}
-function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div>${document.body.classList.contains('kb')?'<p>键盘：WASD 或方向键移动，轻点一下是换手运球。J 投篮/起跳，K 传球/抢断，L 加速/换人，I 对抗，U 挡拆/协防，P 或 Esc 暂停，F 全屏。</p>':''}<p>点一下“加速”就开始快跑，进攻时松手也会一直亮着，可以直接再按“投篮”；再点一下，或者松开、轻推摇杆就停。快跑会耗体力。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。加速冲进油漆区按下去就会攻筐，有人挡着也会硬上，但更难进；没加速时，个子越高、内线越强，够得着的距离越远，离得远就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。</p><p>二次运球：运过球再做假动作，球就收起来了，之后只能投或传；还推着摇杆不放就会被吹二次运球。接球后先别动，直接做假动作，之后还可以运球突破。</p><p>对手也会做假动作，而且各有习惯：投三分多的更常真投，内线强的爱突破，助攻多的爱传球，防守时别急着起跳。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手。防守压力越大绿区越窄，身边没人时最宽；巨星被贴防时也不会窄太多。命中绿区会有提示音和绿光。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
+function pause(){if(G.demo||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>暂停</h2><div class="row"><button data-k="cam">镜头高度：${CAMS[cfg.cam]}</button></div>${document.body.classList.contains('kb')?'<p>键盘：WASD 或方向键移动，轻点一下是换手运球。J 投篮/起跳，K 传球/抢断，L 加速/换人，I 对抗，U 挡拆/协防，T 选战术，P 或 Esc 暂停，F 全屏。</p>':''}<p>点一下“加速”就开始快跑，进攻时松手也会一直亮着，可以直接再按“投篮”；再点一下，或者松开、轻推摇杆就停。快跑会耗体力。被贴身时按下，会先做一个变向。</p><p>运球：轻拨摇杆是原地换手，左右拨是体前，朝篮筐拨是胯下，背着篮筐拨是背后；胯下和背后更不容易被断。跑动中把摇杆推到底甩向另一边是变向，能晃开人，但耗体力，球也更容易被断。</p><p>上篮和扣篮：要自己冲到篮下再按“投篮”，按钮会变成“上篮”或“扣篮”。加速冲进油漆区按下去就会攻筐，有人挡着也会硬上，但更难进；没加速时，个子越高、内线越强，够得着的距离越远，离得远就是急停跳投。</p><p>投篮假动作：轻点“投篮”就松手。防守人可能被骗起跳，你投篮越准越容易骗到，连续用会失灵。</p><p>二次运球：运过球再做假动作，球就收起来了，之后只能投或传；还推着摇杆不放就会被吹二次运球。接球后先别动，直接做假动作，之后还可以运球突破。</p><p>对手也会做假动作，而且各有习惯：投三分多的更常真投，内线强的爱突破，助攻多的爱传球，防守时别急着起跳。</p><p>防守时，点一下“换人”切换球员，按住则是加速。</p><p>投篮要按住，指示条到绿区再松手。防守压力越大绿区越窄，身边没人时最宽；巨星被贴防时也不会窄太多。命中绿区会有提示音和绿光。</p><p>按“对抗”用身体去顶：进攻时顶开防守人、护住球，防守时撞停对方，抢篮板时卡位。按住能持续发力，会耗体力。个子高、内线强的人更占便宜。</p><p>背身靠打：持球贴近防守人时按住“对抗”，会背对篮筐往里顶；按投篮转身后仰，靠近篮下就直接打进。</p><p>犯规：防守时推人、打手，或进攻时撞上站定的防守人，都会吹犯规，由被犯规的一方重新发球。投篮被犯规还打进，得分有效并保留球权。</p><p>扣篮时身边有人，有机会直接把他扣翻，起跳前后按“对抗”机会更大。</p><p>摇杆旁的按钮：进攻时叫队友来挡拆，等他站好再从他身边突破；防守时叫队友来协防，包夹持球人，但他的人会空出来。</p><p>球碰到两条边线或底线外就出界，带球踩线也算。出界、抢断、丢篮板后都回到弧顶，进攻方点“发球”完成 check ball 才能进攻。</p><div class="row"><button data-k="go">继续</button>${upright&&Math.min(screen.width,screen.height)<600?`<button data-k="turn">画面：${cfg.turn?'横着':'竖着'}</button>`:''}<button data-k="snd">声音：${cfg.snd?'开':'关'}</button>${navigator.vibrate||'switch'in HTMLInputElement.prototype?`<button data-k="vib">震动：${cfg.vib?'开':'关'}</button>`:''}<button data-k="quit">退出比赛</button></div>`)}
 $('pause').onclick=pause;
+// the game waits while he picks. a tap outside, Esc or T leaves it as it was
+function showTac(){const n=$('tcn'),k=G.my;n.textContent=MY[k][0];$('tc').classList.toggle('on',k!=='even')}
+function pickTac(){if(G.demo||G.pause||G.ph==='over')return;letGo();G.pause=true;dialog(`<h2>选战术</h2><div class="tac">${Object.entries(MY).map(([k,m],i)=>`<button data-t="${k}" aria-pressed="${k===G.my}"><b>${document.body.classList.contains('kb')?i+1+' ':''}${m[1]}</b><small>${m[2]}</small></button>`).join('')}</div>`);$('card').querySelector('[aria-pressed=true]').focus()}
+function setTac(k){$('dlg').hidden=true;G.pause=false;if(!k||k===G.my)return;G.my=k;showTac();if(G.poss===0)callPlay(0);else{G.trap=rnd()<TAC[k].trap;G.trT=0}say('战术：'+MY[k][1],1000)}
+const tacOpen=()=>!$('dlg').hidden&&!!$('card').querySelector('.tac');
+$('tc').onclick=pickTac;$('dlg').addEventListener('click',e=>{if(!tacOpen())return;const b=e.target.closest('[data-t]');if(b)setTac(b.dataset.t);else if(e.target===$('dlg'))setTac()});
 $('card').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;
   if(k==='cam'){cfg.cam=(cfg.cam+1)%3;save();e.target.textContent='镜头高度：'+CAMS[cfg.cam];size();return}
   if(k==='turn'){cfg.turn=cfg.turn?0:1;save();e.target.textContent='画面：'+(cfg.turn?'横着':'竖着');size();return}
@@ -773,7 +827,7 @@ $('card').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return
   if(k==='snd'){cfg.snd=cfg.snd?0:1;save();e.target.textContent='声音：'+(cfg.snd?'开':'关');return}
   $('dlg').hidden=true;if(k==='go')G.pause=false;else if(k==='again')start();else home()};
 function start(){if(FS&&!fsOn()&&matchMedia('(pointer:coarse)').matches)full(true);wake();
-  letGo();sprE=phyU=-1e9;newGame(false);$('menu').hidden=true;$('hud').hidden=false;size();say(EG[1]?'锁定竖屏再横着拿，画面更大':'先到'+cfg.goal+'分',EG[1]?2600:1300)}
+  letGo();sprE=phyU=-1e9;newGame(false);showTac();$('menu').hidden=true;$('hud').hidden=false;size();say(EG[1]?'锁定竖屏再横着拿，画面更大':'先到'+cfg.goal+'分',EG[1]?2600:1300)}
 function home(){newGame(true);$('hud').hidden=true;$('menu').hidden=false;menu();showTeam();size()}
 $('go').onclick=start;// rotation reports its final size late on phones, so measure again a few times
 const resize=()=>{size();for(const t of[80,300,800])setTimeout(size,t)};addEventListener('resize',resize);addEventListener('orientationchange',resize);self.visualViewport?.addEventListener('resize',size);
