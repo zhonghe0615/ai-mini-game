@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3a1a3c">
-<meta name="description" content="天台三人场：手机上玩的原创3D街头篮球，三对三半场。">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="天台三人场">
-<title>天台三人场</title>
+<meta name="description" content="Rooftop 3v3：手机上玩的原创3D街头篮球，三对三半场。">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Rooftop 3v3">
+<title>Rooftop 3v3</title>
 <meta name="claude:search" content="A mobile 3-on-3 half-court street basketball game in Chinese, set on a rooftop at sunset. Pick a city, choose three of four players rated from 2026-27 season stats, then play with a thumb stick and shoot, pass and drive buttons. Original 3D arcade basketball game with wet-court reflections and original player models.">
 <style>
 :root{--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);color-scheme:dark;--plum:#3a1a3c;--plum2:#552a54;--cream:#fff3df;--red:#e8452c;--blue:#4048b8;--sun:#ffc145;--soft:#e2bfcb}
@@ -119,6 +119,7 @@ body.kb #stage.land .act{opacity:.85}
 #fs2{position:absolute;right:12px;top:calc(12px + var(--st));width:46px;height:46px;padding:0;border-radius:12px;background:var(--plum);pointer-events:auto}
 #hero h1{font-size:clamp(38px,12vw,52px);color:var(--cream);text-shadow:0 2px 0 var(--plum),0 0 18px #3a1a3c99}
 #wx,#saf{pointer-events:auto;display:inline-block;margin:10px 0 0;padding:10px 14px;border-radius:12px;font-size:15px;line-height:1.35;font-weight:700;text-decoration:none}
+#hero h1{white-space:nowrap}@media(orientation:landscape) and (max-height:560px){#hero h1{font-size:clamp(20px,3.9vw,40px)}}
 #wx,#saf{position:relative;background:var(--sun);color:var(--plum);transform-origin:0 50%;animation:nudge 1.6s ease-in-out infinite}
 #saf{font-size:18px;padding:12px 18px}
 #wx::before,#saf::before{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--sun);animation:ping 1.6s ease-out infinite;pointer-events:none}
@@ -150,7 +151,7 @@ body.kb #stage.land .act{opacity:.85}
 @media(orientation:landscape) and (max-height:560px){#menu{flex-direction:row}#hero{height:auto;width:36%}#sheet{max-width:none}}
 </style>
 <main id="menu">
- <div id="hero"><h1>天台三人场</h1><div id="wx" hidden>点右上角 ···<i>↗</i><br>选“在浏览器打开”</div><a id="saf" hidden>用 Safari 打开</a><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
+ <div id="hero"><h1>Rooftop 3v3</h1><div id="wx" hidden>点右上角 ···<i>↗</i><br>选“在浏览器打开”</div><a id="saf" hidden>用 Safari 打开</a><button id="fs2" aria-label="全屏"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
  <div id="sheet">
   <div id="sides"><button id="s0"></button><button id="s1"></button></div>
   <div id="body">
@@ -163,7 +164,7 @@ body.kb #stage.land .act{opacity:.85}
    <p class="note" id="tip" hidden>横着玩时，先在控制中心打开“竖排方向锁定”，再把手机向左横过来，画面会铺得更满。</p>
    <div class="opt" id="oD"><span>对手强度</span></div>
    <p class="note" id="rec"></p>
-   <p class="note">外线、内线、传球、篮板、防守由 2026–27 赛季场均数据换算（Basketball-Reference，2026年12月24日更新）。身高为约数，速度按身高和助攻估算，出手快慢按外线、得分和身高估算。球衣颜色按各队主场和客场球衣调配，不含队标。人物是原创3D模型，脸型、体格、肤色和发型只是卡通化的近似，不是球员的官方形象。跳投、拍球和站姿用了卡内基梅隆大学动作捕捉库（mocap.cs.cmu.edu，编号06_15）的真人数据；本游戏与任何联盟、球队或其他游戏无关。</p>
+   <p class="note">外线、内线、传球、篮板、防守由 2026–27 赛季场均数据换算（Basketball-Reference，2026年12月24日更新），球衣号码来自维基百科各队名单（12月29日）。身高为约数，速度按身高和助攻估算，出手快慢按外线、得分和身高估算。球衣颜色按各队主场和客场球衣调配，不含队标。人物是原创3D模型，脸型、体格、肤色和发型只是卡通化的近似，不是球员的官方形象。跳投、拍球和站姿用了卡内基梅隆大学动作捕捉库（mocap.cs.cmu.edu，编号06_15）的真人数据；本游戏与任何联盟、球队或其他游戏无关。</p>
   </div>
   <button id="go" disabled>正在载入</button>
  </div>
@@ -266,6 +267,8 @@ SAS 6c01 34755564 0144 -|5h01 65555556 6664 W|5r01 55555555 6664 -|6t02 44544455
 TOR 6t02 65556566 7764 W|6c03 55556555 6764 -|5h02 55445456 4444 S|6r03 45656564 7874 M
 UTA 6t02 55545555 4554 -|0S42 45665544 5564 H|7c01 45555565 5554 W|7h00 45655465 2344 S
 WAS 7b03 55656665 7774 MW|4c12 44544554 2243 O|5c01 45655455 5564 -|7t01 45655565 5664 S`;
+// shirt numbers, same order as above (Wikipedia team rosters, 2026-12-29)
+const NUMS=Object.fromEntries('ATL 7 1 17 3,BOS 0 13 11 9,BRK 30 7 0 12,CHI 24 8 14 25,CHO 24 3 0 8,CLE 45 1 4 31,DAL 32 11 25 21,DEN 27 15 8 0,DET 2 24 55 9,GSW 30 1 2 8,HOU 28 7 1 10,IND 43 0 2 40,LAC 10 7 11 32,LAL 77 15 14 5,MEM 2 23 27 24,MIA 7 13 2 11,MIL 11 24 13 9,MIN 5 1 13 3,NOP 1 5 0 4,NYK 11 32 8 25,OKC 2 25 3 7,ORL 22 5 3 34,PHI 0 7 21 23,PHO 15 3 22 4,POR 8 0 1 23,SAC 5 8 11 15,SAS 1 2 5 4,TOR 4 9 5 2,UTA 3 23 22 19,WAS 23 3 18 4'.split(',').map(l=>[l.slice(0,3),l.slice(4).split(' ')]));
 const kits=Object.fromEntries(KITS.split('\n').map(l=>{const[a,c]=l.split('|'),k=c.split(' '),f=w=>w.split(' ').map(x=>x==='-'?null:'#'+(x==='f'?'f3f1ec':k[x-1]));return[a.slice(0,3),a.slice(4).split(',').map(f)]}));
 const looks=Object.fromEntries(LOOKS.split('\n').map(l=>[l.slice(0,3),l.slice(4).split('|')]));
 const cl=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),hyp=Math.hypot;
@@ -274,7 +277,7 @@ const TEAMS=RAW.split('\n').map(l=>{const[h,...ps]=l.split('|'),[ab,city]=h.spli
   const[n,...v]=s.split(','),[ht,g,pts,reb,ast,stl,blk,fg,tp,ta]=v.map(Number);
   // small samples are pulled toward league average
   const k=(tp*ta*g+.345*60)/(ta*g+60),f=(fg*g+.46*6)/(g+6);
-  const q={n,look:looks[ab][j],ht,g,pts,reb,ast,tp,ta,
+  const q={n,no:NUMS[ab][j],look:looks[ab][j],ht,g,pts,reb,ast,tp,ta,
    out:R(76+(k-.35)*210+(ta-5)*1.3-(ta<1.5?(1.5-ta)*24:0)),ins:R(44+f*45+pts*.55+(ht-198)*.35),
    pas:R(52+ast*5.4),brd:R(46+reb*4.2),def:R(56+stl*9+blk*8.5+(ht-198)*.1),spd:R(84-(ht-196)*.75+(ast-4)*1.2),
    ovr:R(60+pts*.72+reb*.5+ast*.75+(stl+blk)*1.4)};
@@ -952,7 +955,7 @@ function full(on){const e=document.documentElement;try{const q=on?(e.requestFull
  e.onclick=v=>{if(miss){v.preventDefault();navigator.clipboard?.writeText(location.href).then(()=>e.textContent='已复制，去 Safari 粘贴打开',()=>e.textContent=location.host);return}
   setTimeout(()=>{if(!document.hidden){miss=true;e.textContent='没跳过去？点这里复制网址'}},1800)}}
 const app=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-for(const id of['fs','fs2']){$(id).hidden=!FS&&app;$(id).onclick=()=>{if(FS)return full(!fsOn());letGo();G.pause=true;dialog('<h2>打开全屏</h2><p>这个浏览器不允许网页直接全屏，添加到主屏幕后就是全屏：</p><p>1. 点浏览器的“分享”按钮</p><p>2. 选“添加到主屏幕”</p><p>3. 从桌面的“天台三人场”图标打开</p><div class="row"><button data-k="go">知道了</button></div>')}}
+for(const id of['fs','fs2']){$(id).hidden=!FS&&app;$(id).onclick=()=>{if(FS)return full(!fsOn());letGo();G.pause=true;dialog('<h2>打开全屏</h2><p>这个浏览器不允许网页直接全屏，添加到主屏幕后就是全屏：</p><p>1. 点浏览器的“分享”按钮</p><p>2. 选“添加到主屏幕”</p><p>3. 从桌面的“Rooftop 3v3”图标打开</p><div class="row"><button data-k="go">知道了</button></div>')}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();hush()}});
 // the display font is optional: it loads after the game has started and never holds it up
 setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap';l.onload=()=>{if(ok)GFX.refont()};document.head.append(l)},300);
@@ -1196,7 +1199,8 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i)
 // spectators: one jointed doll, instanced. aK: which limb, which colour. iS: seated or not, a random number
 const CR=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aK;layout(location=3)in vec4 iP;layout(location=4)in vec2 iS;layout(location=5)in vec3 cS;layout(location=6)in vec3 cQ;layout(location=7)in vec3 cK;layout(location=8)in vec3 cH;
 uniform mat4 uVP;uniform float uT,uHy,uAp;vec3 WP,WN;
-mat3 X(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,-s,0,s,c);}mat3 Z(float a){float c=cos(a),s=sin(a);return mat3(c,s,0,-s,c,0,0,0,1);}
+mat3 X(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);} // a positive angle tips the top forward, a negative one swings a limb forward
+mat3 Z(float a){float c=cos(a),s=sin(a);return mat3(c,s,0,-s,c,0,0,0,1);}
 void pose(){float r=iS.y,r2=fract(r*7.13),r3=fract(r*17.7),e=smoothstep(r*.55,r*.55+.22,uHy),s=iS.x*(1.-e),ph=r*40.,sd=aP.x<0.?-1.:1.;int k=int(aK.x+.5);
 float j=e*step(.35,r2)*max(0.,sin(uT*(8.+3.*r3)+ph))*.15,cl=max(step(r3,.75)*min(1.,uAp*2.5),e*step(r2,.45))*(1.-e*step(.45,r2));
 mat3 M=X(mix(.03+.03*sin(uT*.8+ph),.16+.03*sin(uT*.6+ph),s)-.06*e);vec3 hp=vec3(.02*sin(uT*.7+ph),mix(.90,.50,s)+j,0.),p=aP,n=aN;
@@ -1204,7 +1208,7 @@ if(k==3||k==4||k==5||k==6){float a=1.48*s,b=a-1.45*s-j*1.2;vec3 q=hp+vec3(sd*(.0
 else if(k>6){float up=e*step(.45,r2),w=uT*(7.+4.*r3)+ph+sd*r2*2.,u=mix(mix(.08+.05*sin(uT+ph),.62,s),mix(2.75+.3*sin(w),.78,cl),max(up,cl)),f=mix(mix(.35+1.2*step(.7,r3),.85,s),mix(.35,1.5,cl),max(up,cl)),h=mix(.13,.32*cos(u),up);h=mix(h,-.12+.14*abs(sin(uT*(12.+3.*r2)+ph)),cl);
  vec3 q=vec3(sd*.185,.455,0.);p.x-=sd*.3;mat3 A=Z(sd*h)*X(-u);if(k<9){p=q+A*p;n=A*n;}else{mat3 B=Z(sd*(h-.35*max(cl,step(.7,r3)*(1.-s)*(1.-up))))*X(-u-f);p=q+A*vec3(0.,-.27,0.)+B*p;n=B*n;}p=hp+M*p;n=M*n;}
 else{if(k==1){mat3 A=X(-.10*s)*mat3(cos(.35*sin(uT*.5+ph)),0.,-sin(.35*sin(uT*.5+ph)),0.,1.,0.,sin(.35*sin(uT*.5+ph)),0.,cos(.35*sin(uT*.5+ph)));p=vec3(0.,.52,.0)+A*p;n=A*n;}p=hp+M*p;n=M*n;}
-float c=cos(iP.w),t=sin(iP.w),z=.94+.12*r2;p*=z;WP=iP.xyz+vec3(p.x*c+p.z*t,p.y,-p.x*t+p.z*c);WN=vec3(n.x*c+n.z*t,n.y,-n.x*t+n.z*c);}
+float c=cos(iP.w),t=sin(iP.w),z=.94+.12*r2;p.z+=.42*iS.x*e;p*=z;WP=iP.xyz+vec3(p.x*c+p.z*t,p.y,-p.x*t+p.z*c);WN=vec3(n.x*c+n.z*t,n.y,-n.x*t+n.z*c);}
 `;
 const SK=`layout(location=0)in vec3 aP;layout(location=1)in vec2 aE;layout(location=2)in vec4 aN;layout(location=3)in uvec4 aB;layout(location=4)in vec4 aW;
 uniform vec4 uB[69];uniform mat4 uVP;uniform vec4 mA,mB,mC,mD;uniform vec2 mH;vec3 R,Q,NN;
@@ -1262,7 +1266,7 @@ if(uM==0||uM==6){ // skin
 }else if(uM==1){ // jersey
  float ms=.93+.07*sin(r.x*700.)*sin(r.y*700.);c=uC1*ms;float sd=smoothstep(.036,.033,abs(r.z+.004))*step(.12,ax)*step(r.y,1.42);c=mix(c,uC3*ms,sd);c=mix(c,uC2,smoothstep(.030,.026,abs(r.z+.004))*smoothstep(.021,.024,abs(r.z+.004))*step(.12,ax)*step(r.y,1.42));
  float tr=step(.52,vE.y);c=mix(c,uC2,tr);c=mix(c,uC3,step(.76,vE.y));c=mix(c,uC2,step(r.y,.973));
- vec2 u=vec2((vRN.z>0.?r.x:-r.x)/.36+.5,(1.60-r.y)/.46);if(abs(vRN.z)>.25&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture(uTx,vec2(u.x*.5+(vRN.z>0.?0.:.5),u.y));c=mix(c,t.rgb*t.rgb,t.a);}
+ vec2 u=vec2((vRN.z>0.?r.x:-r.x)/.36+.5,(1.60-r.y)/.46);if(abs(vRN.z)>.25&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture(uTx,vec2(u.x*.5+(vRN.z>0.?0.:.5),u.y));vec2 q=min(u,1.-u);c=mix(c,t.rgb*t.rgb,t.a*smoothstep(0.,.04,min(q.x,q.y)));}
  float w=ns(vec2(r.x*30.+r.y*22.,r.y*13.-r.z*20.));n=normalize(n+(w-.5)*.22*vec3(1.,.4,.6));ro=.80;f0=.022;
 }else if(uM==2){ // shorts
  float ms=.93+.07*sin(r.z*700.)*sin(r.y*700.);c=uC1*ms;float sd=step(abs(r.z+.002-(1.-r.y)*.02),.05-.02*smoothstep(.6,.9,r.y))*step(.14,ax);c=mix(c,uC3*ms,sd);
@@ -1346,6 +1350,7 @@ function doll(){const v=[],N=8,tube=(k,c,x,L)=>{const Q=(l,i)=>{const a=i/N*PI2,
     ball=(y,rx,ry,rz,z,a=-1,b=1)=>[0,1,2,3,4,5].map(i=>{const t=b+(a-b)*i/5,h=Math.max(-1,Math.min(1,t));return[y+h*ry,Math.sqrt(1-h*h)*rx+.001,Math.sqrt(1-h*h)*rz+.001,z]});
   tube(0,0,0,[[.52,.05,.05],[.505,.10,.07],[.46,.185,.10],[.36,.185,.125,.01],[.18,.150,.11],[.02,.165,.12],[-.06,.165,.12],[-.10,.08,.06]]);
   tube(1,2,0,[[.06,.05,.05],[-.06,.055,.055]]);tube(1,2,0,ball(.145,.080,.118,.098,.012));tube(1,3,0,ball(.175,.089,.105,.106,-.012,.05,1));tube(1,3,0,ball(.150,.086,.085,.07,-.045,-.6,.8));
+  for(const s of[-1,1])tube(1,4,s*.031,ball(.158,.012,.014,.010,.099));
   for(const s of[-1,1]){const x=s*.3,o=s<0?0:1;tube(3+o,1,x,[[.05,.05,.05],[0,.088,.095],[-.2,.078,.082],[-.42,.058,.062],[-.45,.03,.03]]);tube(5+o,1,x,[[.04,.04,.04],[0,.060,.064],[-.15,.058,.064,-.008],[-.40,.045,.05]]);
     tube(5+o,4,x,[[-.36,.04,.045],[-.41,.05,.085,.03],[-.455,.052,.13,.05],[-.47,.05,.128,.05],[-.471,.001,.001,.05]]);
     tube(7+o,0,x,[[.045,.03,.03],[.02,.058,.058],[-.12,.052,.054],[-.20,.050,.052]]);tube(7+o,2,x,[[-.19,.040,.042],[-.28,.036,.038]]);tube(9+o,2,x,[[.02,.034,.036],[-.10,.036,.038],[-.23,.026,.028],[-.26,.036,.024],[-.34,.030,.020],[-.37,.001,.001]])}
@@ -1354,8 +1359,8 @@ function doll(){const v=[],N=8,tube=(k,c,x,L)=>{const Q=(l,i)=>{const a=i/N*PI2,
 function seats(G){let k=9;const rn=()=>{k=(k*16807+11)%2147483647;return k/2147483647};k=4242;const v=[],K=[G.tm[0][0].kit[0],G.tm[1][0].kit[0]],
     CS=['#d8d2c8','#3f6f8f','#8a3f4a','#d0913a','#4b7a5a','#6a4f86','#2f3440','#b9b3a6','#c4574a','#355a7a'],CP=['#20242e','#2c3a52','#4a4038','#1b1b20','#5a5a60'],
     one=(x,y,z,seat)=>{const u=rn(),c=u<.17?K[0]:u<.25?K[1]:CS[rn()*CS.length|0];v.push(x,y,z,Math.atan2(-x,5-z)+(rn()-.5)*.3,seat,rn(),...hex(c).map(v=>v*.72),...hex(CP[rn()*5|0]),...SKIN[rn()*10|0],...(rn()<.13?hex(CS[rn()*CS.length|0]):HAIR[rn()*5|0]))};
-  for(const s of[-1,1]){for(const[u,y,p]of[[10.72,-.06,.88],[11.62,.32,.86]])for(let z=-1.5;z<11.4;z+=.74)if(rn()<p)one(s*u,y,z+(rn()-.5)*.12,1);for(let z=-1.4;z<11.4;z+=.82)if(rn()<.74)one(s*(12.45+rn()*.25),.76,z+rn()*.2,0);
-    for(let x=3.2;x<9.4;x+=.74)if(rn()<.86)one(s*(x+rn()*.14),-.09,-2.26,1);for(let x=2.5;x<10.2;x+=.8)if(rn()<.76)one(s*(x+rn()*.25),0,-3.15-rn()*.3,0)}
+  for(const s of[-1,1]){for(const[u,y,p]of[[10.72,.01,.88],[11.62,.39,.86]])for(let z=-1.5;z<11.4;z+=.74)if(rn()<p)one(s*u,y,z+(rn()-.5)*.12,1);for(let z=-1.4;z<11.4;z+=.82)if(rn()<.74)one(s*(12.45+rn()*.25),.76,z+rn()*.2,0);
+    for(let x=3.2;x<9.4;x+=.74)if(rn()<.86)one(s*(x+rn()*.14),.01,-2.26,1);for(let x=2.5;x<10.2;x+=.8)if(rn()<.76)one(s*(x+rn()*.25),0,-3.15-rn()*.3,0)}
   return new Float32Array(v)}
 let vaoC,cN=0,cI=0,cB,cKey='';
 function people(n,V,C,G){const k=G.tm[0][0].kit[0]+G.tm[1][0].kit[0];if(k!==cKey){cKey=k;const d=seats(G);cI=d.length/18;gl.bindBuffer(gl.ARRAY_BUFFER,cB);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW)}
@@ -1369,7 +1374,7 @@ function courtTex(){
   x.fillStyle='#24344f';x.fillRect(-2.45,-.9,4.9,6.7);x.beginPath();x.arc(0,5.8,1.8,0,Math.PI);x.fillStyle='#f0b04a';x.fill();
   x.strokeStyle='#f6efe4';x.lineWidth=.06;x.strokeRect(-8.6,-.9,17.2,11.9);arc();x.stroke();x.strokeRect(-2.45,-.9,4.9,6.7);x.beginPath();x.arc(0,5.8,1.8,0,7);x.stroke();x.beginPath();x.arc(0,1.6,1.25,0,Math.PI);x.stroke();x.beginPath();x.arc(0,11,1.8,Math.PI,PI2);x.stroke();
   for(const s of[-1,1])for(const y of[1.75,2.6,3.45,4.3]){x.beginPath();x.moveTo(s*2.45,y);x.lineTo(s*2.62,y);x.stroke()}
-  x.fillStyle='#f6efe4';x.textAlign='center';x.textBaseline='middle';x.font='1.05px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif';x.fillText('天台三人场',0,9.55);
+  x.fillStyle='#f6efe4';x.textAlign='center';x.textBaseline='middle';x.font='1.05px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif';x.fillText('ROOFTOP 3V3',0,9.55);
   // wear
   x.globalAlpha=.07;for(let i=0;i<260;i++){x.strokeStyle=i%2?'#fff':'#000';x.lineWidth=.02+Math.random()*.03;x.beginPath();const a=Math.random()*15-7.5,b=Math.random()*11;x.moveTo(a,b);x.lineTo(a+Math.random()*1.2-.6,b+Math.random()*1.2-.6);x.stroke()}
   if(!court)court=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,court);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -1385,8 +1390,8 @@ function grainTex(){const N=512,K=64,w=N/K,R=new Float32Array(K*K*3).map(()=>Mat
 const shirts=new Map();
 function shirt(p){const K=p.kit,key=K+p.d.n;let t=shirts.get(key);if(t)return t;if(shirts.size>16){for(const x of shirts.values())gl.deleteTexture(x);shirts.clear()}
   const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  const put=(s,cx,cy,sz,mw)=>{x.font=`${sz}px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif`;const w=x.measureText(s).width;if(w>mw)x.font=`${sz*mw/w}px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif`;if(K[4]){x.lineWidth=12;x.strokeStyle=K[4];x.strokeText(s,cx,cy)}x.fillStyle=K[3];x.fillText(s,cx,cy)};
-  put(p.city,256,215,150,330);put(p.d.n.split('·').pop(),768,130,120,330);
+  const put=(s,cx,cy,sz,mw,b=0)=>{x.font=`${sz}px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif`;const w=x.measureText(s).width;if(w>mw)x.font=`${sz*mw/w}px "ZCOOL QingKe HuangYou","PingFang SC",sans-serif`;if(K[4]){x.lineWidth=12+b;x.strokeStyle=K[4];x.strokeText(s,cx,cy)}x.fillStyle=x.strokeStyle=K[3];if(b){x.lineWidth=b;x.strokeText(s,cx,cy)}x.fillText(s,cx,cy)}; // b: extra weight
+  put(p.city,256,165,130,330);put(p.d.no,256,300,170,330,12);put(p.d.no,768,235,370,340,26);
   t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);shirts.set(key,t);return t}
 // compact mesh: 16-byte vertices, varint indices relative to the newest vertex
 function addModel(m){const s=b64(m.v),n=s.length/16,d=new Uint8Array(n*20),c=b64(m.i);let t=0;for(const p of m.parts)t+=p.ni;const x=new Uint16Array(t);let k=0,o=0;
@@ -1455,7 +1460,7 @@ function frame(G,C,dt){ // C: W,H (css px), vw, F, cyy, cam, CH, CY, pi, dpr, hi
   gl.bindVertexArray(vaoQ1);const f1=(k,o,x,y,C4)=>{gl.uniform1i(u.uK,k);gl.uniform3fv(u.uO,o);gl.uniform3fv(u.uX,x);gl.uniform3fv(u.uY,y);gl.uniform4fv(u.uCo,C4);gl.drawArrays(gl.TRIANGLES,0,6)};
   for(const e of G.fx||[]){const k=e.t/e.T;if(e.k==='ring'){const r=e.s*(.25+.75*(1-(1-k)*(1-k)));f1(3,[e.x,.018,e.y],[r,0,0],[0,0,r],[...e.c,(1-k)*(1-k)*e.a])}else{const r=e.s*(e.k==='dust'?.5+k:1-k*.5);f1(4,[e.x,e.z,e.y],[r,0,0],[0,r*c,r*s],[...e.c,(1-k)*e.a])}}
   const tr=G.trail||[];tr.forEach((e,i)=>{const k=(i+1)/tr.length,r=.13*(.45+.6*k);f1(4,[e.x,e.z,e.y],[r,0,0],[0,r*c,r*s],[...e.c,k*k*e.a])});gl.depthMask(true)}
-const refont=()=>document.fonts?.load('40px "ZCOOL QingKe HuangYou"','天台三人场').then(()=>{courtTex();shirts.clear()}).catch(()=>{});
+const refont=()=>document.fonts?.load('40px "ZCOOL QingKe HuangYou"','ROOFTOP 3V3 0123456789').then(()=>{courtTex();shirts.clear()}).catch(()=>{});
 return{init,addLo:m=>{const h=PH!==PL;PL=addModel(m);if(!h)PH=PL},addHi:m=>{PH=addModel(m)},addHair:m=>{HR=addModel(m)},frame,refont,setRefl:v=>refl=v}})();
 
 self.GFX=GFX;</script>
