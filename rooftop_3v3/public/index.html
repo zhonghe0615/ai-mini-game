@@ -164,7 +164,7 @@ body.kb #stage.land .act{opacity:.85}
    <p class="note" id="tip" hidden>横着玩时，先在控制中心打开“竖排方向锁定”，再把手机向左横过来，画面会铺得更满。</p>
    <div class="opt" id="oD"><span>对手强度</span></div>
    <p class="note" id="rec"></p>
-   <p class="note">外线、内线、传球、篮板、防守由 2026–27 赛季场均数据换算（Basketball-Reference，2026年12月24日更新），球衣号码来自维基百科各队名单（12月29日）。身高为约数，速度按身高和助攻估算，出手快慢按外线、得分和身高估算。球衣颜色按各队主场和客场球衣调配，不含队标。人物是原创3D模型，脸型、体格、肤色和发型只是卡通化的近似，不是球员的官方形象。跳投、拍球和站姿用了卡内基梅隆大学动作捕捉库（mocap.cs.cmu.edu，编号06_15）的真人数据；本游戏与任何联盟、球队或其他游戏无关。</p>
+   <p class="note">外线、内线、传球、篮板、防守由 2026–27 赛季场均数据换算（Basketball-Reference，2026年12月24日更新），球衣号码来自维基百科各队名单（12月29日）。身高为约数，速度和敏捷由官方场上跑动追踪（近四个赛季）和选秀体测换算，没参加体测的按身高、体重和突破次数估算，差距比现实放大；出手快慢按外线、得分和身高估算。球衣颜色按各队主场和客场球衣调配，不含队标。人物是原创3D模型，脸型、体格、肤色和发型只是卡通化的近似，不是球员的官方形象。跳投、拍球和站姿用了卡内基梅隆大学动作捕捉库（mocap.cs.cmu.edu，编号06_15）的真人数据；本游戏与任何联盟、球队或其他游戏无关。</p>
   </div>
   <button id="go" disabled>正在载入</button>
  </div>
@@ -268,6 +268,8 @@ TOR 6t02 65556566 7764 W|6c03 55556555 6764 -|5h02 55445456 4444 S|6r03 45656564
 UTA 6t02 55545555 4554 -|0S42 45665544 5564 H|7c01 45555565 5554 W|7h00 45655465 2344 S
 WAS 7b03 55656665 7774 MW|4c12 44544554 2243 O|5c01 45655455 5564 -|7t01 45655565 5664 S`;
 // shirt numbers, same order as above (Wikipedia team rosters, 2026-12-29)
+// speed and agility of each player, same order: from the league's own court tracking (2023-24 to 2026-27) and draft combine times. see the README
+const ABIL=Object.fromEntries('ATL 89 88 81 81 73 72 85 89,BOS 67 69 74 74 84 83 87 84,BRK 70 69 85 69 89 89 78 91,CHI 81 85 86 85 95 93 79 77,CHO 80 80 80 81 66 61 86 97,CLE 94 73 72 71 76 76 78 65,DAL 79 93 80 81 81 75 78 71,DEN 81 82 64 65 76 75 86 84,DET 83 84 90 90 84 83 80 80,GSW 85 86 74 79 85 83 83 76,HOU 62 64 59 57 77 78 70 70,IND 70 80 88 88 80 95 67 67,LAC 87 88 75 77 54 52 72 77,LAL 69 71 88 82 71 71 84 82,MEM 70 80 95 87 75 82 78 87,MIA 70 72 71 71 89 88 83 84,MIL 87 87 83 87 91 79 76 83,MIN 76 78 85 86 82 75 79 79,NOP 75 77 70 70 95 87 86 86,NYK 87 92 62 64 70 71 83 82,OKC 78 81 95 87 83 88 75 75,ORL 79 80 70 72 82 82 68 67,PHI 87 87 73 75 58 60 64 66,PHO 76 87 75 75 77 78 84 85,POR 77 79 77 81 88 89 63 61,SAC 95 87 84 89 74 74 78 78,SAS 69 69 86 83 83 84 86 87,TOR 86 86 82 82 89 83 79 74,UTA 81 81 72 72 91 85 83 80,WAS 64 65 88 89 81 71 81 81'.split(',').map(l=>{const v=l.slice(4).split(' ').map(Number);return[l.slice(0,3),[0,2,4,6].map(i=>[v[i],v[i+1]])]}));
 const NUMS=Object.fromEntries('ATL 7 1 17 3,BOS 0 13 11 9,BRK 30 7 0 12,CHI 24 8 14 25,CHO 24 3 0 8,CLE 45 1 4 31,DAL 32 11 25 21,DEN 27 15 8 0,DET 2 24 55 9,GSW 30 1 2 8,HOU 28 7 1 10,IND 43 0 2 40,LAC 10 7 11 32,LAL 77 15 14 5,MEM 2 23 27 24,MIA 7 13 2 11,MIL 11 24 13 9,MIN 5 1 13 3,NOP 1 5 0 4,NYK 11 32 8 25,OKC 2 25 3 7,ORL 22 5 3 34,PHI 0 7 21 23,PHO 15 3 22 4,POR 8 0 1 23,SAC 5 8 11 15,SAS 1 2 5 4,TOR 4 9 5 2,UTA 3 23 22 19,WAS 23 3 18 4'.split(',').map(l=>[l.slice(0,3),l.slice(4).split(' ')]));
 const kits=Object.fromEntries(KITS.split('\n').map(l=>{const[a,c]=l.split('|'),k=c.split(' '),f=w=>w.split(' ').map(x=>x==='-'?null:'#'+(x==='f'?'f3f1ec':k[x-1]));return[a.slice(0,3),a.slice(4).split(',').map(f)]}));
 const looks=Object.fromEntries(LOOKS.split('\n').map(l=>[l.slice(0,3),l.slice(4).split('|')]));
@@ -279,7 +281,7 @@ const TEAMS=RAW.split('\n').map(l=>{const[h,...ps]=l.split('|'),[ab,city]=h.spli
   const k=(tp*ta*g+.345*60)/(ta*g+60),f=(fg*g+.46*6)/(g+6);
   const q={n,no:NUMS[ab][j],look:looks[ab][j],ht,g,pts,reb,ast,tp,ta,
    out:R(76+(k-.35)*210+(ta-5)*1.3-(ta<1.5?(1.5-ta)*24:0)),ins:R(44+f*45+pts*.55+(ht-198)*.35),
-   pas:R(52+ast*5.4),brd:R(46+reb*4.2),def:R(56+stl*9+blk*8.5+(ht-198)*.1),spd:R(84-(ht-196)*.75+(ast-4)*1.2),
+   pas:R(52+ast*5.4),brd:R(46+reb*4.2),def:R(56+stl*9+blk*8.5+(ht-198)*.1),spd:ABIL[ab][j][0],agi:ABIL[ab][j][1],
    ovr:R(60+pts*.72+reb*.5+ast*.75+(stl+blk)*1.4)};
   // shooting rhythm, how fast the jumper runs (1 = .58 s to the sweet spot): shooters and scorers are quick, and height only slows down those who cannot shoot
   const u=(q.out-72)*.012+(pts-17)*.009-(ht-200)*.007*(1-.9*cl((q.out-60)/25,0,1)),m=u>0?.27:.23;q.tmp=1+m*Math.tanh(u/m);return q})}});
@@ -300,7 +302,7 @@ const paint=(e,t)=>{const k=kitOf(t);e.style.background=k[0];e.style.color=ink(k
 function menu(){
   [0,1].forEach(i=>{const t=TEAMS[cfg.t[i]];$('s'+i).innerHTML=`${i?'对手':'我的球队'}<b>${t.city} ${t.ab}</b>`;$('s'+i).setAttribute('aria-pressed',side===i);paint($('s'+i),i)});
   $('teams').innerHTML=TEAMS.map((t,i)=>`<button data-t="${i}" aria-pressed="${cfg.t[side]===i}">${t.city} ${t.ab}</button>`).join('');
-  $('roster').innerHTML=TEAMS[cfg.t[side]].ps.map((p,i)=>`<button class="pl" data-p="${i}" aria-pressed="${cfg.pk[side].includes(i)}"><span class="num">${p.ovr}</span><span><b>${p.n}</b><small>${p.pts}分 ${p.reb}板 ${p.ast}助，三分${(p.tp*100).toFixed(1)}%${p.g<10?`，仅${p.g}场`:''}</small><small>外线${p.out} 内线${p.ins} 防守${p.def} 速度${p.spd} 出手${p.tmp>1.1?'快':p.tmp<.92?'慢':'中'}</small></span><i>${cfg.pk[side].includes(i)?'上场':'替补'}</i></button>`).join('');
+  $('roster').innerHTML=TEAMS[cfg.t[side]].ps.map((p,i)=>`<button class="pl" data-p="${i}" aria-pressed="${cfg.pk[side].includes(i)}"><span class="num">${p.ovr}</span><span><b>${p.n}</b><small>${p.pts}分 ${p.reb}板 ${p.ast}助，三分${(p.tp*100).toFixed(1)}%${p.g<10?`，仅${p.g}场`:''}</small><small>外${p.out} 内${p.ins} 防${p.def} 速${p.spd} 敏${p.agi} 出手${p.tmp>1.1?'快':p.tmp<.92?'慢':'中'}</small></span><i>${cfg.pk[side].includes(i)?'上场':'替补'}</i></button>`).join('');
   const opt=(id,arr,cur,k)=>{const e=$(id);e.querySelectorAll('button').forEach(b=>b.remove());e.insertAdjacentHTML('beforeend',arr.map((a,i)=>`<button data-${k}="${i}" aria-pressed="${i===cur}">${a}</button>`).join(''))};
   opt('oT',GOALS,GOALS.indexOf(cfg.goal),'g');opt('oD',DIFS,cfg.dif,'d');opt('oR',['竖着','横着'],cfg.turn,'r');opt('oC',CAMS,cfg.cam,'c');opt('oK',['主场','客场'],cfg.away,'h');{const small=Math.min(screen.width,screen.height)<600;$('oR').hidden=!small;$('tip').hidden=!small||!cfg.turn}
   $('rec').textContent=cfg.w+cfg.l?`你的战绩：${cfg.w}胜${cfg.l}负`:'点球员换人，每队上场三人。';
@@ -430,9 +432,11 @@ function fxStep(dt){const b=G.ball;b.sq=Math.max(0,(b.sq||0)-dt*11);G.shk=Math.m
   if(hot)G.trail.push({x:b.x,y:b.y,z:b.z,a:hot,c:b.st==='shot'&&b.green?[.45,1.2,.6]:[1.2,.55,.2]});else if(G.trail.length)G.trail.shift();while(G.trail.length>16)G.trail.shift()}
 // p.hold: caught it and has not dribbled yet. p.dead: dribbled and picked it up, so only a shot or a pass is left
 function dribble(p){const b=G.ball;p.hold=false;p.dp=Math.PI/2;b.h0=[b.x,b.y,b.z];b.ht=0}
+// how fast he gets going, stops and changes direction
+const quick=p=>1+(p.d.agi-79)*.017;
 function cross(p,T=.3,k=0,big=false){ // k: 0 in front, 1 between the legs, 2 behind the back
   if(p.xo>0&&!big)return;const b=G.ball;if(b.own===p){if(p.dead)return;p.hold=false;b.h0=[b.x,b.y,b.z];b.ht=0}
-  p.xo=p.xT=T;p.hs*=-1;p.xb=false;p.xk=k;p.xg=big}
+  p.xo=p.xT=T/(.6+.4*quick(p));p.hs*=-1;p.xb=false;p.xk=k;p.xg=big}
 // stick with the ball: a small flick changes hands on the spot, a full push against the run is a real change of direction
 // triple threat: until he has dribbled, a light push moves the ball, the body and a jab step the way the stick points and holds them there. a firm push starts the dribble
 // left and right on the screen move him that way (p.sw: to his left or right, p.sf: forward or back). up lifts the ball to shoot, down sinks low with it (p.su)
@@ -453,7 +457,7 @@ function handle(p,dt){
   if(m>=SMALL){sk.done=true;sk.x=inp.x;sk.y=inp.y;const v=hyp(p.vx,p.vy);
     if(ok&&p.bc<=0&&v>2&&(p.vx*inp.x+p.vy*inp.y)/(v*hyp(inp.x,inp.y))<.2){
       const q=nearest(G.tm[1-p.t],p),d=dist(p,q);p.bc=.7;p.boost=Math.max(p.boost,.2);p.st=Math.max(0,p.st-.07);cross(p,.28,d<1.5&&rnd()<.4?2:0,true);dust(p.x,p.y,4);squeak();
-      if(d<1.9&&q.stun<=0&&rnd()<.18+(p.d.spd+p.d.pas-q.d.def-q.d.spd)*.005){q.stun=.5;say('晃开了！',700)}}
+      if(d<1.9&&q.stun<=0&&rnd()<.18+(p.d.agi+p.d.pas-q.d.def-q.d.agi)*.005){q.stun=.5;say('晃开了！',700)}}
     return}
   if(sk.done&&sk.x*inp.x+sk.y*inp.y<0)sk={t:0,pk:0,done:false};
   if(sk.done)return;
@@ -492,6 +496,15 @@ function poster(p){const a=p.act;if(!a||!a.dunk)return;a.hit??=new Set();
     if(rnd()<cl(.03+(str(p)-str(q))*.008+(p.phy?.24:0)+(a.pow?.14:0)+(q.z>.1?.12:0)-(q.phy?.14:0),.05,.8)){const dx=q.x-p.x+(HX-p.x)*.5,dy=q.y-p.y+.5;knock(q,dx,dy,3.8);sparks(q.x,q.y,1.6,12);a.post=true}}}
 
 /* ---------- actions ---------- */
+// dunks. where the ball goes (side, height, forward) over the finish, by kind: two hands, one hand, tomahawk, windmill, reverse
+const DUNK={two:[[.42,0,1.2,.34],[.56,0,1.62,.34],[.74,0,2.0,-.14],[.88,0,2.2,.06],[1,0,2.14,.38]],one:[[.42,-.18,1.2,.3],[.56,-.24,1.6,.28],[.76,-.24,2.14,.04],[1,-.15,2.22,.36]],
+  tom:[[.42,-.2,1.2,.3],[.56,-.28,1.62,.16],[.76,-.32,1.84,-.40],[.89,-.24,2.2,-.08],[1,-.14,2.16,.38]],mill:[[.42,-.18,1.2,.32],[.53,-.28,1.04,.30],[.64,-.38,.98,-.12],[.76,-.42,1.5,-.48],[.88,-.30,2.1,-.14],[1,-.14,2.18,.36]],
+  rev:[[.42,0,1.15,.34],[.6,0,1.4,.34],[.8,0,2.0,.16],[1,0,2.2,-.34]]},DNAME={two:'双手暴扣！',one:'单手扣篮！',tom:'战斧劈扣！',mill:'大风车扣篮！',rev:'反身扣篮！'};
+const along=(K,t)=>{let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],u=cl((t-a[0])/h,0,1),A=K[i-1]||a,B=K[i+2]||b;return[1,2,3].map(j=>{const m=(b[j]-A[j])/(b[0]-A[0])*h,n=(B[j]-a[j])/(B[0]-a[0])*h;return a[j]+u*(m+u*(3*(b[j]-a[j])-2*m-n+u*(m+n-2*(b[j]-a[j]))))})};
+// strong and tall ones mostly go with two hands, a clear run brings out the show, from the side he can go under and reverse it. hardly ever the same twice in a row
+function dkind(p,a){const h=hd(p)||1,open=dist(p,nearest(G.tm[1-p.t],p))>1.9,side=Math.abs(p.x-HX)/h>.72||p.y<HY+.7,W={two:1+cl((p.d.ins-75)*.05,0,1)+(p.d.ht>=208?.8:0)+(open?0:.5),one:1.3,tom:a.sh?0:a.pow?1.5:.7,mill:a.sh||!open?0:a.pow?1.3:.4,rev:a.sh?0:side?1.6:open?.4:0};
+  if(p.dk)W[p.dk]*=.2;let x=rnd()*Object.values(W).reduce((m,v)=>m+v,0),k='two';for(const n in W)if((x-=W[n])<0){k=n;break}
+  a.dk=p.dk=k;a.T*=k==='mill'?1.18:k==='rev'?1.12:1;a.rs=rnd()<.5?1:-1}
 // how close a player has to be to finish at the rim: height and inside skill set it, speed toward the rim adds a stride.
 // from any further out the shoot button is always a jump shot
 const dunker=p=>p.d.ht>=203&&p.d.ins>=66||p.d.ht>=198&&p.d.ins>=74||p.d.ins>=86;
@@ -504,7 +517,7 @@ const posted=p=>p.post||p===G.me&&G.ball.own===p&&!p.act&&(G.time||0)-(p.psT??-9
 // shoulder fake and a step round him, or a fadeaway: inside scorers near the rim mostly go round, shooters further out mostly fade
 const SHK=.36,roundP=p=>{const h=hd(p);return h>3.9?0:cl(.5+(p.d.ins-p.d.out)*.012+(2.6-h)*.2+(str(p)-str(p.pq))*.004,.12,.88)};
 function around(p,f,b0){const q=p.pq,h=hd(p)||1,ux=(HX-p.x)/h,uy=(HY-p.y)/h,l=(q.x-p.x)*-uy+(q.y-p.y)*ux,d=Math.abs(l)>.12?-Math.sign(l):Math.abs(p.x)>1?(p.x*uy>0?1:-1):rnd()<.5?1:-1,T=cl(.40+h*.075,.5,.68);
-  p.post=false;p.xo=0;p.boost=0;p.act={k:'fin',t:-SHK*FIN/T,stp:SHK*FIN/T,sh:1,sf:-d,b0,sx:p.x,sy:p.y,vx:-uy*d*3.4+ux*.8,vy:ux*d*3.4+uy*.8,T,dunk:f===2,pow:false};squeak();
+  p.post=false;p.xo=0;p.boost=0;p.act={k:'fin',t:-SHK*FIN/T,stp:SHK*FIN/T,sh:1,sf:-d,b0,sx:p.x,sy:p.y,vx:-uy*d*3.4+ux*.8,vy:ux*d*3.4+uy*.8,T,dunk:f===2,pow:false};if(f===2)dkind(p,p.act);squeak();
   if(q.stun<=0&&q.z===0&&free(q)&&rnd()<cl(.45+(p.d.ins-q.d.def)*.008,.15,.8)){p.act.ok=q;if(rnd()<.5)q.jt=.05;else q.stun=.55;say('晃开了，转身攻筐！',800)}else say('晃身上篮！',700)}
 // never over a line while drifting
 function fade(p,v,dt){const h=hd(p)||1,ux=(p.x-HX)/h,uy=(p.y-HY)/h,k=p.act.fs*.5||0,x=p.x+(ux-uy*k)*dt*v,y=p.y+(uy+ux*k)*dt*v;if(Math.abs(x)<BX-.4)p.x=x;if(y>BY+.4)p.y=y}
@@ -517,7 +530,7 @@ function shoot(p,auto){
   if(p.act||p.stun>0||G.ball.own!==p||G.ph!=='live')return;const f=atRim(p),b0=[G.ball.x,G.ball.y,G.ball.z];
   const pt=posted(p)&&p.pq;p.psT=-9;if(pt&&rnd()<roundP(p))return around(p,f,b0);
   if(f&&!pt){const pow=p===G.me&&!auto&&(rimV(p)>2.2||driving(p))&&(spr||(G.time||0)-sprE<.6),q=nearest(G.tm[1-p.t],p);p.xo=0;p.boost=0;
-    p.act={k:'fin',t:0,b0,sx:p.x,sy:p.y,vx:p.vx,vy:p.vy,T:cl((hd(p)-.9)/(.8*Math.max(3,hyp(p.vx,p.vy))),.42,FIN),dunk:f===2,pow};
+    p.act={k:'fin',t:0,b0,sx:p.x,sy:p.y,vx:p.vx,vy:p.vy,T:cl((hd(p)-.9)/(.8*Math.max(3,hyp(p.vx,p.vy))),.42,FIN),dunk:f===2,pow};if(f===2)dkind(p,p.act);
     if(pow){if(f===2&&dist(p,q)<1.5&&rnd()<.35)q.stun=.6;dust(p.x,p.y,5);snd(300,.14,'triangle',.12,560)}else snd(300,.12,'triangle',.08,500)}
   else{const v=hyp(p.vx,p.vy),stp=pt?0:.22*cl((v-1.5)/3.5,0,1);if(v>3){dust(p.x,p.y,6);if(p===G.me)squeak()}p.xo=0;p.boost=0;
     p.act={k:'shot',t:-stp,stp,b0,auto,at:auto?rnd(.68,.92):9,pf:!!pt,fs:pt?openTo(p,pt):0};if(pt){p.post=false;say('转身后仰！',600);squeak()}}
@@ -553,7 +566,7 @@ const winW=(p,a=p.act)=>{const d=dist(p,nearest(G.tm[1-p.t],p)),s=star(p),c=cont
   return p.d.tmp*farW(p)*Math.max(.02+.012*s,(.034+(p.d.out-60)*.0008+.01*s)*(1+.3*cl((d-2.2)/2,0,1)))*Math.max(.3,1-c*(.92-.35*s))};
 function release(p){
   const a=p.act;if(!a)return;if(G.ball.own!==p||G.ph!=='live'){p.act=null;return}poster(p);if(G.ph!=='live'){p.act=null;return}const fin=a.k==='fin',pt=is3(p)?3:2,c=cl(contest(p)*(a.pf?.55:a.ok?.5:1)+(p.hitc||0)-(fin&&p.phy?.12:0),0,1),b=G.ball;p.hitc=0;
-  p.act={k:'land',t:0,fr:!fin,pf:a.pf,fs:a.fs};p.vx=p.vy=0;p.fz=.12;p.s.a++; // fz: he comes straight down and gathers himself
+  p.act={k:'land',t:0,fr:!fin,pf:a.pf,fs:a.fs,dk:a.dk};p.vx=p.vy=0;p.fz=.12;p.s.a++; // fz: he comes straight down and gathers himself
   if(!a.fl)for(const q of G.tm[1-p.t])if(q.z>.05&&free(q)&&dist(p,q)<1&&rnd()<.05){a.fl=q;q.s.f++;break}
   if(!a.fl)for(const q of G.tm[1-p.t])if(q.z>.18&&free(q)&&!a.post&&q!==a.ok&&dist(p,q)<1.35&&rnd()<.12+q.d.def*.0035+(q.d.ht-p.d.ht)*.008-(a.dunk?.15:0)-(a.pow?.08:0)){
     q.s.blk++;say(q.t===0?'大帽！':'被盖了！');snd(120,.2,'square',.12);
@@ -565,8 +578,8 @@ function release(p){
   if(green){G.flash=.25;G.grn={p,t:0};if(p.t===0)buzz(35); // bright rising chime and a green light over his head
     [[1047,0],[1568,70],[2093,140]].forEach(([f,d])=>setTimeout(()=>{snd(f,.28,'triangle',.26);snd(f*2,.18,'sine',.1)},d))}
   const z0=b.z,D=hd(p),T=a.dunk?.1:fin?.4:.62+D*.055;
-  G.ph='shot';Object.assign(b,{st:'shot',own:null,x0:p.x,y0:p.y,z0,t:0,T,made,pt,by:p,green,dunk:a.dunk,pow:a.pow,post:a.post,fl:a.fl,
-    hot:a.dunk?a.pow||a.post?1:.85:Math.max(a.pf?.75:0,a.ok?.7:0,c>.62?.7:0,!fin&&D>8.2?.75:0,G.clk<1?.75:0,a.pow&&c>.5?.7:0),
+  G.ph='shot';Object.assign(b,{st:'shot',own:null,x0:p.x,y0:p.y,z0,t:0,T,made,pt,by:p,green,dunk:a.dunk,dk:a.dk,pow:a.pow,post:a.post,fl:a.fl,
+    hot:a.dunk?a.pow||a.post||a.dk==='mill'||a.dk==='rev'?1:.85:Math.max(a.pf?.75:0,a.ok?.7:0,c>.62?.7:0,!fin&&D>8.2?.75:0,G.clk<1?.75:0,a.pow&&c>.5?.7:0),
     ex:made?0:rnd(-.3,.3),ey:made?0:rnd(-.25,.3),pk:a.dunk?0:fin?.5:1+D*.17});
 }
 function doPass(p,to){
@@ -583,7 +596,7 @@ function drive(p){
   if(p.act||p.dead||p.cool>0||p.st<.2||G.ball.own!==p||G.ph!=='live')return;
   p.boost=.4;p.cool=.9;cross(p,.26);dust(p.x,p.y,5);squeak();p.st-=.2;snd(200,.1,'sawtooth',.05,340);
   const q=nearest(G.tm[1-p.t],p);
-  if(dist(p,q)<1.9&&rnd()<.3+(p.d.spd+p.d.pas-q.d.def-q.d.spd)*.005){q.stun=.75;if(p.t===0)say('晃开了！',700)}
+  if(dist(p,q)<1.9&&rnd()<.3+(p.d.agi+p.d.pas-q.d.def-q.d.agi)*.005){q.stun=.75;if(p.t===0)say('晃开了！',700)}
 }
 function jump(p){if(p.z>0||p.stun>0||p.act)return;p.vz=3.7;p.z=.01}
 function steal(p){
@@ -695,7 +708,7 @@ function step(dt){
   if(G.ph==='live'){G.clk-=dt;const o=b.own;
     if(G.clk<=0&&!(o&&o.act&&o.act.k!=='fake')){if(b.st==='pass')b.st='drop',b.own=null,b.vx=b.vy=b.vz=0;snd(180,.5,'square',.08);whistle(1-G.poss,'进攻超时')}}
   for(const p of G.all){
-    const user=!G.demo&&p===G.me,off=p.t===G.poss;let dx=0,dy=0,sp=3.6+p.d.spd*.017;
+    const user=!G.demo&&p===G.me,off=p.t===G.poss;let dx=0,dy=0,sp=2.13+p.d.spd*.0356; // top speed: about a third between the slowest and the quickest
     p.cdP=(p.cdP||0)-dt;p.bmp=Math.max(0,(p.bmp||0)-dt);p.kn=Math.max(0,(p.kn||0)-dt);p.aip=Math.max(0,(p.aip||0)-dt);if(p.down>0){p.down=Math.max(0,p.down-dt);p.stun=Math.max(p.stun,.02)}
     p.phy=!(p.down>0)&&(user?(phy||G.time<phyU)&&p.st>.03:p.aip>0);
     // holding the contact button with the ball and a defender close: back him down
@@ -724,7 +737,7 @@ function step(dt){
     if(p.boost)sp*=1.6;if(b.own===p)sp*=.93;
     if(p.stun>0){p.stun-=dt;sp*=.12}
     if(p.act&&p.act.k!=='land'||p.z>.05)sp*=.12;
-    const ac=1-Math.exp(-dt*(p.down>0?2.4:p.kn>0?4:p.boost>0?14:aim?11:8.5));p.vx+=(dx*sp-p.vx)*ac;p.vy+=(dy*sp-p.vy)*ac;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const ac=1-Math.exp(-dt*(p.down>0?2.4:p.kn>0?4:p.boost>0?14:aim?11:8.5)*(p.down>0||p.kn>0?1:quick(p)));p.vx+=(dx*sp-p.vx)*ac;p.vy+=(dy*sp-p.vy)*ac;p.x+=p.vx*dt;p.y+=p.vy*dt;
     const v=hyp(p.vx,p.vy);p.ph+=v*dt*2.6;
     const ang=v>2.5&&p.lvx!==undefined?(p.vx*p.lvx+p.vy*p.lvy)/(v*(hyp(p.lvx,p.lvy)||1)):1;p.lvt=(p.lvt||0)-dt;if(p.lvt<=0){if(ang<.45&&p.z===0){dust(p.x,p.y,3);if(p===G.me)squeak()}p.lvx=p.vx;p.lvy=p.vy;p.lvt=.16}
     if(p.down>0){}else{
@@ -741,7 +754,7 @@ function step(dt){
       else if(a.k==='fake'){a.f+=dt;const u=a.f/FAKE,e=x=>x*x*(3-2*x);a.v=u<.45?mixv(a.t0,.42,e(u/.45)):mixv(.42,.08,e(cl((u-.45)/.55,0,1)));
         if(u>=1){p.act=null;p.dp=Math.PI/2;if(!p.hold){p.dead=true;p.ddT=0}if(b.own===p){b.h0=[b.x,b.y,b.z];b.ht=0;if(a.fl)whistle(p.t,'防守犯规！'+(p.t?'对方':'我方')+'球权')}}}
       else if(a.k==='fin'){const k=cl(a.t/FIN,0,1),e=a.dunk?.75:.9,ang=Math.atan2(a.sy-HY,a.sx);ex=HX+Math.cos(ang)*e-a.sx,ey=HY+Math.max(.35,Math.sin(ang)*e)-a.sy,D=hyp(ex,ey),V=hyp(a.vx,a.vy)*a.T||1,m=Math.min(1,D*1.7/V)*a.T,k2=k*k,k3=k2*k,h1=k3-2*k2+k,h2=3*k2-2*k3,h3=k3-k2,ox=p.x,oy=p.y; // carries the speed of the drive into the steps
-        p.x=a.sx+h1*m*a.vx+h2*ex+h3*ex*.25;p.y=a.sy+h1*m*a.vy+h2*ey+h3*ey*.25;p.vx=(p.x-ox)/dt;p.vy=(p.y-oy)/dt;const j=cl((k-.46)/.54,0,1);if(j>0&&!a.up){a.up=1;dust(p.x,p.y,4);if(p===G.me)squeak()}p.z=Math.sin(j*1.72)*(a.dunk?1.0:.62);if(j>.35&&!a.pc){a.pc=1;poster(p)};p.vz=0;if(k>=1)release(p)}
+        p.x=a.sx+h1*m*a.vx+h2*ex+h3*ex*.25;p.y=a.sy+h1*m*a.vy+h2*ey+h3*ey*.25;p.vx=(p.x-ox)/dt;p.vy=(p.y-oy)/dt;const j=cl((k-.46)/.54,0,1);if(j>0&&!a.up){a.up=1;dust(p.x,p.y,4);if(p===G.me)squeak()}p.z=Math.sin(j*1.72)*(a.dunk?1.0:.62);if(j>.35&&!a.pc){a.pc=1;poster(p)};if(a.dk==='rev'){const w=Math.atan2(HX-p.x,HY-p.y)+a.rs*Math.PI*cl((k-.42)/.36,0,1);p.fx=Math.sin(w);p.fy=Math.cos(w)}p.vz=0;if(k>=1)release(p)}
       else if(a.k==='hang'){const e=cl(a.t/.16,0,1),c=Math.cos(a.an)*.5,s=Math.sin(a.an)*.5;p.x=mixv(a.x,HX+c,e);p.y=mixv(a.y,HY+s,e);p.z=mixv(a.z,Math.max(.3,RZ-2.08*p.d.ht/182),e);p.vx=p.vy=p.vz=0;p.fx=-Math.cos(a.an);p.fy=-Math.sin(a.an);if(a.t>=HANG){p.act=null;p.fz=.12}}
       else{if(a.pf&&p.z>0)fade(p,1.7,dt);if(a.t>(a.fr?.6:.25))p.act=null}}
     p.x=cl(p.x,-9.3,9.3);p.y=cl(p.y,-1.4,10.6);
@@ -753,7 +766,7 @@ function step(dt){
   if(G.ph==='live'&&b.st==='held'){const o=b.own;if(outB(o)&&o.z<.05&&!(o.act&&o.act.k!=='land'&&o.act.k!=='fake'))whistle(1-o.t,o.t?'对方出界！':'踩线出界！')}
   if(b.st==='held'){const p=b.own,a=p.act,h=p.d.ht/182,yw=p.yaw??Math.atan2(p.fx,p.fy),cy=Math.cos(yw),sy=Math.sin(yw),at=(x,z,f)=>{b.x=p.x+(x*cy+f*sy)*h;b.y=p.y+(-x*sy+f*cy)*h;b.z=p.z+z*h},ez=t=>t*t*(3-2*t);
     if(a&&a.k!=='land'){const g=ez(cl((a.t+(a.stp||0))/.15,0,1)),tt=a.k==='fake'?a.v:Math.max(0,a.t);
-      if(a.k==='fin'){const k=a.t/FIN,u=ez(cl((k-.40)/.5,0,1)),w=Math.sin(cl(k/.42,0,1)*3.14);const s=a.sh&&a.t<0?Math.sin(Math.PI*(1+a.t/a.stp))*a.sf:0;at(-.05-.09*u-.15*w+.24*s,1.14+1.08*u+.03*w+.34*Math.abs(s),.30+.05*Math.sin(u*3.14)-.05*w)}
+      if(a.k==='fin'){const k=a.t/FIN,u=ez(cl((k-.40)/.5,0,1)),w=Math.sin(cl(k/.42,0,1)*3.14);const s=a.sh&&a.t<0?Math.sin(Math.PI*(1+a.t/a.stp))*a.sf:0,L=[-.05-.09*u-.15*w+.24*s,1.14+1.08*u+.03*w+.34*Math.abs(s),.30+.05*Math.sin(u*3.14)-.05*w];if(a.dk&&k>.42){const g=ez(cl((k-.42)/.12,0,1)),M=along(DUNK[a.dk],k);for(let i=0;i<3;i++)L[i]=mixv(L[i],M[i],g)}at(...L)}
       else{const u=ez(cl((tt/FULL-.24)/.36,0,1)),d=Math.sin(cl(tt/FULL/.34,0,1)*Math.PI);at(-.03-.04*u,1.24+.88*u-.12*d,.36-.14*u)}
       if(a.b0&&g<1){b.x=mixv(a.b0[0],b.x,g);b.y=mixv(a.b0[1],b.y,g);b.z=mixv(a.b0[2],b.z,g)}}
     else{const v=hyp(p.vx,p.vy),ld=Math.min(.34,v*.055);
@@ -793,10 +806,10 @@ function score(){
   const b=G.ball,p=b.by;G.sc[p.t]+=b.pt;p.s.pts+=b.pt;p.s.m++;
   if(G.last&&G.last.p!==p&&G.last.p.t===p.t&&G.time-G.last.at<4.5)G.last.p.s.ast++;
   G.net=.5;swish();if(b.dunk){buzz(...(b.post?[60,30,180]:[40,20,110]));clang(b.pow?1.25:1);G.shk=b.pow?.55:.35;burst(b.pow?40:26,[1.3,.7,.25],b.pow?5:4);if(b.pow)G.flash=.22}else if(b.green)burst(16,[.5,1.2,.65]);else{burst(8,WET,2);if(rnd()<.4)clang(.3)}if(b.fl)blow(.25);
-  say(b.fl?'进球有效，造成犯规！':b.post?'隔扣！扣翻了！':b.dunk&&b.pow?'突破暴扣！':b.dunk?'爆扣！':b.pow?'突破上篮！':b.green?(p.t?'对方完美出手！':'完美出手！'):b.pt===3?'三分命中！':'进了！');
+  say(b.fl?'进球有效，造成犯规！':b.post?'隔扣！扣翻了！':b.dunk?DNAME[b.dk]:b.pow?'突破上篮！':b.green?(p.t?'对方完美出手！':'完美出手！'):b.pt===3?'三分命中！':'进了！');
   crowd(b.fl||G.sc[p.t]>=cfg.goal?Math.max(.9,b.hot||0):b.hot||0);
   G.ph='score';G.scT=p.t;G.nx=b.fl?p.t:1-p.t;G.pt=b.post?1.9:1.15;if(b.post)G.shk=.7;Object.assign(b,{st:'drop',vx:0,vy:.3,vz:-2});
-  if(b.dunk&&p.z>.3&&rnd()<(b.pow||b.post?.5:.3)){p.act={k:'hang',t:0,x:p.x,y:p.y,z:p.z,an:Math.atan2(p.y-HY,p.x-HX)};G.pt=HANG+.65;clang(.4)}hud()}
+  if(b.dunk&&b.dk!=='rev'&&p.z>.3&&rnd()<(b.pow||b.post?.5:.3)){p.act={k:'hang',t:0,x:p.x,y:p.y,z:p.z,an:Math.atan2(p.y-HY,p.x-HX)};G.pt=HANG+.65;clang(.4)}hud()}
 function finish(){
   if(G.demo)return newGame(true);
   G.ph='over';const w=G.sc[0]>G.sc[1];cfg[w?'w':'l']++;save();snd(440,.6,'square',.08);
@@ -1091,7 +1104,15 @@ function pose(p,G,dt){
       [-.11,K([0,.22],[.13,.1],[.26,.1],[.40,.24],[.60,.62],[.82,.50],[1,.24]),K([0,.34],[.13,.30],[.26,-.10],[.40,-.30],[.60,.30],[.82,.24],[1,.04]),K([0,-.1],[.13,-.1],[.28,.5],[.40,1.0],[.60,.35],[1,.6])],
       {nod:-.40,wr:K([0,-.3],[.6,-.5],[.9,-.9],[1,.3]),ro:K([0,.0],[.22,-.07],[.40,.08],[.6,-.13],[1,-.05]),hy:K([0,.15],[.22,-.18],[.42,.2],[.65,.22],[1,-.1]),side:K([0,.04],[.4,.10],[.8,-.12],[1,-.05]),cv:K([0,.14],[.4,.18],[.65,-.10],[1,-.04]),gr:.0,gl:.25,hx:K([0,0],[.22,-.04],[.42,.04],[1,0])});
     if(a.sh&&a.t<0){const s=Math.sin(Math.PI*(1+a.t/a.stp))*a.sf,u=Math.abs(s);q.tw=.55*s;q.side=-.20*s;q.hx=.10*s;q.cr=.20-.05*u;q.lean=.14-.10*u;q.nod=-.25*u;q.look=.5*s;q.fl=[.24,.1,.05,0];q.fr=[-.24,.1,-.05,0]}
-    if(a.dunk&&p.d.ht%2){q.hl=[B[0]+.13,B[1]+.01,B[2]-.04]}}
+    if(a.dk&&k>.42){const d=a.dk,g=cl((k-.42)/.12,0,1),both=d==='two'||d==='rev',M=(n,v)=>{q[n]=mix(q[n],v,g)},feet=(l,r)=>{q.fl=q.fl.map((x,i)=>mix(x,l[i],g));q.fr=q.fr.map((x,i)=>mix(x,r[i],g))};HF=14;HZ=1;F=8;
+      q.hr=both?[B[0]-.13,B[1]-.01,B[2]-.03]:[B[0]-.02,B[1]-.04,B[2]-.09];q.hl=both?[B[0]+.13,B[1]-.01,B[2]-.03]:d==='one'?[.42,1.34,.22]:d==='tom'?[.34,1.72,.34]:[.52,1.5,.14];
+      if(both){q.gl=.1;M('wl',-.5);M('wr',-.5)}else M('gl',.5);
+      if(d==='two'){M('cv',K([.42,0],[.74,-.26],[.88,-.10],[1,.24]));M('lean',K([.42,.1],[.74,-.14],[1,.26]));M('tw',0);const u=K([.42,.1],[.72,.5],[1,.2]);feet([.15,u,-.28,.95],[-.15,u-.04,-.22,.95])}
+      else if(d==='tom'){M('cv',K([.42,0],[.76,-.30],[1,.22]));M('tw',K([.42,-.1],[.76,-.5],[1,.3]));M('lean',K([.42,0],[.76,-.12],[1,.24]));feet([.13,K([.42,.1],[.75,.34],[1,.2]),-.42,1.0],[-.13,K([.42,.2],[.7,.58],[1,.3]),.22,.4])}
+      else if(d==='mill'){M('cv',K([.42,.1],[.76,-.24],[1,.18]));M('tw',K([.42,-.1],[.70,-.65],[1,.25]));M('side',K([.42,0],[.7,-.22],[1,.05]));feet([.18,K([.42,.1],[.75,.40],[1,.22]),.36,.3],[-.16,K([.42,.2],[.75,.42],[1,.24]),-.40,1.0])}
+      else if(d==='rev'){M('cv',K([.42,0],[1,-.24]));M('lean',K([.42,.1],[1,-.20]));M('nod',-.55);M('tw',0);const u=K([.42,.1],[.7,.46],[1,.26]);feet([.15,u,-.16,.8],[-.15,u+.08,-.05,.7])}
+      else{M('side',-.16);M('tw',K([.42,-.05],[.76,-.25],[1,.2]))}}}
+  else if(a&&a.k==='land'&&a.dk&&air){const e=ease(cl(a.t/.22,0,1)),both=a.dk==='two',y=mix(2.1,1.35,e);F=4;HF=9;q=a.dk==='rev'?N(.02,-.10,0,[.2,mix(2.1,1.5,e),-.1],[-.2,mix(2.1,1.5,e),-.1],[.15,.22,-.10,.7],[-.15,.26,-.02,.6],{nod:-.4,cv:-.12}):N(.04,.22,both?0:.3,both?[.16,y,.42]:[.44,1.25,.12],[-.15,y,.44],[.15,.2,-.18,.8],[-.14,.24,-.10,.8],{nod:-.1,cv:.16,wr:.7,wl:both?.7:.1})}
   else if(a&&a.k==='land'&&a.fr){F=3.2;HF=8;HZ=.65;const e=ease(cl(a.t/.45,0,1)),j=J(air?1:0);q=N(.0,-.02,-.14,[.2,mix(1.98,1.6,e),.26],[-.12,mix(2.15,1.95,e),.30],air?j[0]:q.fl,air?j[1]:q.fr,{nod:-.36,wr:1.35,wl:.2,el:-.55,cv:-.08,gr:.75,gl:.3})}
   else if(a&&a.k==='land'&&a.ps){const e=cl(a.t/.12,0,1);q.hl=[.10+.08*e,1.40,.34+.24*e];q.hr=[-.10-.08*e,1.40,.34+.24*e];q.lean+=.14;q.wl=q.wr=.9;q.gl=q.gr=.1;q.cv+=.08;HF=10}
   else if(air){F=3.6;HF=7;const up=p.vz>-.5,B=loc(b.x,b.y,b.z),j=J(1);q=N(-.01,.04,.12,[.26,up?(def?1.72:2.02):1.45,.22],[-.10,up?2.16:1.7,cl(B[2]*.4,.12,.34)],[.14,.24,-.13,.9],[-.13,.14,.0,.7],{nod:-.42,side:-.08,ro:.06,wr:-.3})}
@@ -1118,7 +1139,7 @@ function pose(p,G,dt){
   const nn=Math.max(1,Math.ceil(dt*120)),e=dt/nn;
   for(const n in q){const arr=typeof q[n]!=='number',foot=n==='fl'||n==='fr',hand=n==='hl'||n==='hr',f=(foot?12:hand?(n===hot?12:HF):n[0]==='w'?6.5:n[0]==='g'?5:n==='tw'||n==='side'||n==='cv'?F*.8:n==='look'||n==='nod'?F*1.25:F*1.1)*PI2,z=foot||n===hot?1:hand?HZ:Z;
     for(let i=0,m=arr?q[n].length:1;i<m;i++){let x=arr?o[n][i]:o[n],vv=arr?V[n][i]:V[n];const t=arr?q[n][i]:q[n];for(let j=0;j<nn;j++){vv+=e*(f*f*(t-x)-2*z*f*vv);x+=e*vv}if(arr){o[n][i]=x;V[n][i]=vv}else{o[n]=x;V[n]=vv}}}
-  if(got||a&&a.k==='hang'&&a.t>.12)for(const n of['hl','hr'])for(let i=0;i<3;i++){o[n][i]=q[n][i];V[n][i]=0} // hands stay on the ball
+  if(got||a&&a.k==='hang'&&a.t>.12||a&&a.k==='fin'&&a.dk&&a.t/FIN>.56)for(const n of a?.dk&&a.dk!=='two'&&a.dk!=='rev'?['hr']:['hl','hr'])for(let i=0;i<3;i++){o[n][i]=q[n][i];V[n][i]=0} // hands stay on the ball
   for(const n of['fl','fr'])if(o[n][1]<.095){o[n][1]=.095}
   // choose a captured clip for this moment
   const A1=p.act;let nm='',fm=0,mr=false,wu=0,wd=0,rt=11;p.grab=0;
