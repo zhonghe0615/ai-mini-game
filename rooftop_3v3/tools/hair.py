@@ -28,7 +28,7 @@ def hit(d,o=C):
     # outermost surface along the ray
     p,n,i,s=T.ray_cast(o+d*.4,-d);return p
 def hl(p): # same hairline as the painted one in the shader
-    ax=abs(p.x);return mix(1.868,1.952,ss(0,.075,p.z-.35*(.055-ax)*(ax<.055))) if p.z>0 else mix(1.868,1.79,ss(0,-.05,p.z))
+    ax=abs(p.x);return mix(1.868,1.940,ss(0,.075,p.z-.35*(.055-ax)*(ax<.055))) if p.z>0 else mix(1.868,1.79,ss(0,-.05,p.z))
 def shell(name,sub,mask,thick,smooth=0,tuck=.006):
     bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=1)
     kill=[];cs={}
@@ -44,7 +44,7 @@ def shell(name,sub,mask,thick,smooth=0,tuck=.006):
     return bm
 def scalp(p,n,up=0,side=1.): # signed: >0 inside the hair
     m=(p.y-hl(p)-up)/.03
-    if abs(p.x)>.071 and p.y<1.90 and p.z>-.045:m=min(m,(p.y-1.893)/.02) # leave the ears free
+    if abs(p.x)>.0815 and p.y<1.89 and p.z>-.045:m=min(m,(p.y-1.882)/.02) # leave the ears free
     return min(1.5,m)
 R=lambda n,s,o=0:noise.noise(V((n.x*s+o,n.y*s+o,n.z*s-o)))
 def top(p):return ss(1.88,1.965,p.y)
